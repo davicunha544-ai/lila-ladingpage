@@ -1,6 +1,6 @@
 # Painel da Lila
 
-Central das redes sociais da Lila: evolução, mapa da operação, aprovação, pastas, agenda e secretário. O Claude sobe, o Davi aprova, o Claude programa.
+Central das redes sociais da Lila: evolução, mapa da operação, tendências em alta, aprovação, pastas, agenda e secretário. O Claude sobe, o Davi aprova, o Claude programa.
 
 - `index.html` é a página inteira. Ela é publicada como artefato privado no projeto "Lila app" do Claude Code, não no GitHub Pages (o deploy deste repositório só copia o `index.html` da raiz e os PNGs).
 - `exemplo.js` e `midia/exemplo-*` são dados inventados. Entram só quando a página abre fora do Claude (Vercel ou arquivo local) e nunca gravam nada.
@@ -50,9 +50,24 @@ Coleção `secretario`, um documento por mensagem:
 3. Claude programa os `aprovado` e muda para `programado`; produz as ideias aprovadas; refaz os `ajustar` e devolve para `aprovar`.
 4. Depois de postar: `postado`, `link` e `numeros`. O que foi bem recebe `ref: true`.
 
+Coleção `tendencias`, um documento por tendência (tela **Em alta**):
+
+| Campo | O que é |
+|---|---|
+| `titulo`, `porque`, `ideia` | o que é, por que está em alta e como a Lila usa |
+| `tipo` | `meme`, `audio`, `formato`, `tema` ou `data` |
+| `redes`, `fase` | lista de redes; `subindo`, `auge` ou `caindo` |
+| `numero` | número visto na fonte, em texto. Sem número, vazio. Nunca estimar |
+| `link`, `linkNome` | fonte, obrigatória, com https |
+| `validade`, `achadoEm` | até quando vale postar (`AAAA-MM-DD`) e hora ISO da busca |
+| `estado` | `nova`, `salva`, `usada` ou `descartada` |
+| `ideiaId` | documento criado em `itens` quando virou ideia (`tipo: ideia`, `status: aprovar`) |
+
+O botão **Buscar** pesquisa na web pela página. O Claude também pode gravar aqui pelo chat.
+
 ## Conexão com o chat da Lila
 
-O Claude lê e grava as três coleções pelas ferramentas de banco do artefato (MCP). O artefato precisa declarar `db` com regras para `itens`, `metricas` e `secretario` (leitura `view`, escrita `admin`), `comments`, `assets` e `sample` (respostas do secretário na página).
+O Claude lê e grava as quatro coleções pelas ferramentas de banco do artefato (MCP). O artefato precisa declarar `db` com regras para `itens`, `metricas`, `secretario` e `tendencias` (leitura `view`, escrita `admin`), `comments`, `assets` e `sample` com `webSearch: true` (secretário e busca de tendências).
 
 1. Pedido novo: ler `secretario` com `pedido: true` e sem `feito`, fazer, responder com `de: claude` e marcar `feito: true`.
 2. Números: gravar um documento por rede e dia em `metricas`. Nunca estimar.

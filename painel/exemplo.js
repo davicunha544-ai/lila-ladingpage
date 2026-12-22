@@ -5,7 +5,7 @@ window.bancoDeExemplo = () => {
   const foto = n => `midia/exemplo-${n}.svg`;
   const um = (...n) => [{ v: 'A', nome: 'única', fotos: n.map(foto) }];
   const ab = [{ v: 'A', nome: 'faixa branca', video: 'midia/exemplo-a.mp4', capa: foto(1) }, { v: 'B', nome: 'tela cheia', video: 'midia/exemplo-b.mp4', capa: foto(2) }];
-  const itens = {}, metricas = {}, secretario = {};
+  const itens = {}, metricas = {}, secretario = {}, tendencias = {};
   const novo = (id, tipo, status, titulo, resto = {}) => itens[id] = { tipo, status, titulo, ordem: Object.keys(itens).length, ref: false, legenda: 'Legenda de exemplo para testar o painel.', criadoEm: new Date().toISOString(), ...resto };
   novo('e01', 'reel', 'aprovar', 'Exemplo: Reel com duas versões', { midias: ab, sobre: 'Vídeo de teste, só cor.' });
   novo('e02', 'carrossel', 'aprovar', 'Exemplo: carrossel de três fotos', { midias: um(3, 4, 5), redes: ['instagram', 'tiktok'] });
@@ -26,7 +26,8 @@ window.bancoDeExemplo = () => {
   }
   secretario.s1 = { de: 'davi', texto: 'Exemplo: prepara três ideias para o fim de semana', em: new Date(Date.now() - 9e6).toISOString(), pedido: true, avisado: true, feito: true };
   secretario.s2 = { de: 'claude', texto: 'Exemplo: prontas, estão na pasta Ideias.', em: new Date(Date.now() - 8e6).toISOString() };
-  const banco = { itens, metricas, secretario }, ouvintes = [];
+  [['meme', 'Exemplo: meme da amiga atrasada', ['instagram', 'tiktok'], 'subindo', 2], ['audio', 'Exemplo: áudio de novela', ['tiktok'], 'auge', 5], ['formato', 'Exemplo: vídeo em três cortes', ['instagram'], 'subindo', 12], ['data', 'Exemplo: volta às aulas', ['instagram', 'tiktok'], 'subindo', 20], ['tema', 'Exemplo: limpeza de armário', ['instagram'], 'caindo', 0], ['meme', 'Exemplo: tendência que passou', ['tiktok'], 'caindo', -3]].forEach(([tipo, titulo, redes, fase, n], k) => tendencias['a' + k] = { tipo, titulo, redes, fase, validade: dia(n), numero: k % 2 ? '' : 'Número de exemplo', porque: 'Explicação inventada para testar o painel.', ideia: 'Cena de exemplo com a boneca e o armário.', link: 'https://example.com', linkNome: 'Fonte de exemplo', estado: 'nova', achadoEm: new Date(Date.now() - k * 6e4).toISOString() });
+  const banco = { itens, metricas, secretario, tendencias }, ouvintes = [];
   const avisa = c => ouvintes.filter(o => o.c === c).forEach(o => o.f());
   const colecao = c => { let campo, desce, max = 1e9; const q = {
     limit: n => (max = n, q), orderBy: (k, s) => (campo = k, desce = s === 'desc', q),
