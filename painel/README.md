@@ -1,8 +1,9 @@
 # Painel da Lila
 
-Fila de aprovação de conteúdo do @lila.armario. O Claude sobe, o Davi aprova, o Claude programa.
+Central das redes sociais da Lila: evolução, mapa da operação, aprovação, pastas, agenda e secretário. O Claude sobe, o Davi aprova, o Claude programa.
 
 - `index.html` é a página inteira. Ela é publicada como artefato privado no projeto "Lila app" do Claude Code, não no GitHub Pages (o deploy deste repositório só copia o `index.html` da raiz e os PNGs).
+- `exemplo.js` e `midia/exemplo-*` são dados inventados. Entram só quando a página abre fora do Claude (Vercel ou arquivo local) e nunca gravam nada.
 - Este repositório é **público**: não coloque aqui vídeos, artes, legendas ou ideias que ainda não saíram. Eles ficam no banco e nos arquivos do artefato.
 
 ## Dados
@@ -23,6 +24,24 @@ Coleção `itens`, um documento por conteúdo:
 | `arquivo` | onde está o original para programar |
 | `avisado` | o Claude já recebeu essa decisão |
 | `ordem` | posição na fila |
+| `redes` | onde postar: lista com `instagram` e/ou `tiktok`. Sem o campo, episódio vale para as duas e o resto para o Instagram |
+
+Coleção `metricas`, um documento por rede e dia, id `<rede>-AAAA-MM-DD`:
+
+| Campo | O que é |
+|---|---|
+| `rede` | `instagram` ou `tiktok` |
+| `dia` | `AAAA-MM-DD` |
+| `seguidores` | total no fim do dia (número) |
+| `views`, `alcance`, `interacoes` | soma daquele dia (número). Sem dado, deixe o campo de fora; não use zero |
+
+Coleção `secretario`, um documento por mensagem:
+
+| Campo | O que é |
+|---|---|
+| `de` | `davi`, `secretario` (resposta na página) ou `claude` (resposta do chat da Lila) |
+| `texto`, `em` | mensagem e hora ISO |
+| `pedido`, `avisado`, `feito` | se é um pedido, se o Claude já recebeu e se já fez |
 
 ## Ciclo
 
@@ -30,3 +49,15 @@ Coleção `itens`, um documento por conteúdo:
 2. Davi aprova, pede ajuste ou recusa, e toca em **Avisar o Claude**.
 3. Claude programa os `aprovado` e muda para `programado`; produz as ideias aprovadas; refaz os `ajustar` e devolve para `aprovar`.
 4. Depois de postar: `postado`, `link` e `numeros`. O que foi bem recebe `ref: true`.
+
+## Conexão com o chat da Lila
+
+O Claude lê e grava as três coleções pelas ferramentas de banco do artefato (MCP). O artefato precisa declarar `db` com regras para `itens`, `metricas` e `secretario` (leitura `view`, escrita `admin`), `comments`, `assets` e `sample` (respostas do secretário na página).
+
+1. Pedido novo: ler `secretario` com `pedido: true` e sem `feito`, fazer, responder com `de: claude` e marcar `feito: true`.
+2. Números: gravar um documento por rede e dia em `metricas`. Nunca estimar.
+3. O secretário da página pode marcar data e anotar pedido. Ele não aprova, não programa e não publica.
+
+## Vercel
+
+O projeto `lila-painel` publica esta pasta só com dados de exemplo. O painel de verdade é o artefato.
