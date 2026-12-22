@@ -18,6 +18,7 @@ Coleção `itens`, um documento por conteúdo:
 | `midias` | lista de versões: `{v, nome, video, capa, deitado}` ou `{v, nome, fotos}`; caminhos `midia/...` ou `/_blob/<id>` |
 | `versao` | versão aprovada (`A`, `B` ou `A e B`) |
 | `data` | data e hora local para postar, `AAAA-MM-DDTHH:MM` |
+| `ate` | último dia que vale postar, `AAAA-MM-DD`; vazio se não vence |
 | `nota` | comentário do Davi |
 | `ref`, `refPor`, `refNota` | referência, quem marcou e por quê |
 | `numeros` | resultados depois de postar, `{rótulo: valor}` |
@@ -42,6 +43,12 @@ Coleção `secretario`, um documento por mensagem:
 | `de` | `davi`, `secretario` (resposta na página) ou `claude` (resposta do chat da Lila) |
 | `texto`, `em` | mensagem e hora ISO |
 | `pedido`, `avisado`, `feito` | se é um pedido, se o Claude já recebeu e se já fez |
+
+## Programação padrão
+
+Um conteúdo por dia, no horário de Recife: segunda 19h Reel, terça 19h post estilo X, quarta 20h Reel, quinta 18h episódio da série, sexta 20h Reel, sábado 20h post estilo X, domingo 20h carrossel. Fica na constante `GRADE` do `index.html`.
+
+Aprovar sem data marca o próximo dia livre do formato. Se `ate` vence antes, vale qualquer dia livre até o prazo. Isso só marca a data no painel; quem programa no Instagram é o Claude, depois do aviso.
 
 ## Ciclo
 
