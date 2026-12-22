@@ -48,7 +48,11 @@ Coleção `secretario`, um documento por mensagem:
 
 Um conteúdo por dia, no horário de Recife: segunda 19h Reel, terça 19h post estilo X, quarta 20h Reel, quinta 18h episódio da série, sexta 20h Reel, sábado 20h post estilo X, domingo 20h carrossel. Fica na constante `GRADE` do `index.html`.
 
-Aprovar sem data marca o próximo dia livre do formato. Se `ate` vence antes, vale qualquer dia livre até o prazo. Isso só marca a data no painel; quem programa no Instagram é o Claude, depois do aviso.
+Aprovar sem data marca o próximo dia livre do formato. Se `ate` vence antes, vale qualquer dia livre até o prazo. Se ele escolheu só o dia, vale o melhor horário livre daquele dia.
+
+Em **Quando postar**, ele escolhe o dia (hoje, próximo dia útil, fim de semana, sugerido ou no calendário) e vê os horários de pico livres. Livre é daqui a 3 horas ou mais e a 2 horas ou mais de outro conteúdo com data. Os horários ficam em `PICOS` e são os gerais do Brasil, não medidos na conta da Lila. Os feriados ficam em `FERIADO`.
+
+Isso só marca a data no painel; quem programa no Instagram é o Claude, depois do aviso.
 
 ## Ciclo
 

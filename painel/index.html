@@ -235,7 +235,15 @@ textarea{resize:vertical;min-height:90px;field-sizing:content;display:block}
 .padrao div{border-radius:16px;background:var(--bg);padding:12px 14px;line-height:1.25}
 .padrao span{display:block;font-size:14px;font-weight:700;color:var(--soft)}.padrao strong{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;margin:2px 0 4px}.padrao b{font-size:14px}
 .padrao .hoje{background:var(--orqbg)}.padrao .hoje span{color:var(--orq)}
-.livres{margin-top:8px}.livres [aria-pressed=true]{border-color:var(--orq);box-shadow:inset 0 0 0 1px var(--orq)}
+/* quando postar: primeiro o dia, depois um horário de pico livre */
+#marca [aria-pressed=true]{border-color:var(--orq);box-shadow:inset 0 0 0 1px var(--orq);background:var(--orqbg)}
+#m-dias{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
+#m-dias button,#m-horas .hora{display:block;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 14px;min-height:58px;line-height:1.25}
+#m-dias b,#m-horas b{display:block}#m-dias small,#m-horas small{font-size:14px;color:var(--soft)}
+#m-cal{margin-top:8px}#m-horas .rot{font-size:15px}
+#m-horas .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}#m-horas .hora{text-align:center;padding:10px 6px}#m-horas .hora b{font-size:19px;letter-spacing:-.02em}
+#m-horas .meta{margin-top:8px}#m-horas .alerta{color:var(--desce);font-weight:700}
+#m-fim{margin-top:8px}#m-fim .campo{width:auto;min-width:120px}
 /* agenda */
 #agenda{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -365,7 +373,36 @@ function livres(i,n=3){
   const certas=vagas.filter(x=>doDia(x.slice(0,10))[1]===i.tipo),vale=l=>i.ate?l.filter(x=>x.slice(0,10)<=i.ate):l;
   const a=vale(certas),b=vale(vagas);return(a.length?a:b.length?b:certas.length?certas:vagas).slice(0,n);
 }
-const vaiEm=(i,d=i.data)=>d&&new Date(d)>Date.now()?`Data escolhida: ${quando(d)}.`:`Se você aprovar sem escolher, fica para ${quando(livres(i,1)[0])}.`;
+// Horários de pico gerais do Brasil (almoço e noite). Trocar pelos da Lila quando houver métricas da conta.
+const PICOS=d=>[...new Set([...([0,6].includes(new Date(d+'T12:00').getDay())?['11:00','13:00','18:00','20:00']:['12:00','18:00','19:00','20:00','21:00']),doDia(d)[0]])].sort();
+// Feriados nacionais fixos e, de 2027, Carnaval e Sexta-feira Santa. Os que mudam de data entram aqui a cada ano.
+const FERIADO=/-(01-01|04-21|05-01|09-07|10-12|11-02|11-15|11-20|12-25)$|^2027-(02-08|02-09|03-26)$/;
+const util=d=>![0,6].includes(new Date(d+'T12:00').getDay())&&!FERIADO.test(d),fds=d=>[0,6].includes(new Date(d+'T12:00').getDay());
+const nossos=(i,d)=>itens.filter(x=>x.id!==i.id&&!ideia(x)&&!['recusado','ref'].includes(x.status)&&x.data?.slice(0,10)===d).sort((a,b)=>a.data.localeCompare(b.data));
+const perto=(i,dt)=>nossos(i,dt.slice(0,10)).find(x=>Math.abs(new Date(x.data)-new Date(dt))<72e5);
+// Livre: daqui a pelo menos 3 horas e a 2 horas ou mais de outro conteúdo nosso.
+const vagas=(i,d)=>PICOS(d).map(h=>`${d}T${h}`).filter(x=>new Date(x)>Date.now()+108e5&&!perto(i,x));
+const melhor=(i,d)=>{const v=vagas(i,d),h=new Date(`${d}T${doDia(d)[0]}`);return v.sort((a,b)=>Math.abs(new Date(a)-h)-Math.abs(new Date(b)-h))[0]};
+const escolha={};
+function diasRapidos(i){
+  const acha1=(ok,de)=>Array.from({length:60},(_,k)=>soma(hoje(),k+de)).find(d=>ok(d)&&vagas(i,d).length),l=[['Hoje',vagas(i,hoje()).length?hoje():''],['Próximo dia útil',acha1(util,1)],['Fim de semana',acha1(fds,1)]].filter(x=>x[1]),s=livres(i,1)[0]?.slice(0,10);
+  return s&&!l.some(x=>x[1]===s)?[['Sugerido',s],...l]:l;
+}
+const diaAberto=i=>escolha[i.id]?.dia||(i.data&&new Date(i.data)>Date.now()?i.data.slice(0,10):livres(i,1)[0].slice(0,10));
+// Aprovar sem tocar num horário: vale o melhor horário livre do dia escolhido ou, sem dia, a programação padrão.
+const semHora=i=>(escolha[i.id]?.dia&&melhor(i,escolha[i.id].dia))||livres(i,1)[0];
+function pintaMarca(d,i){
+  const cx=d.querySelector('#marca');if(!cx)return;
+  const dia=diaAberto(i),l=diasRapidos(i),cal=!!escolha[i.id]?.cal||!l.some(x=>x[1]===dia),v=vagas(i,dia),dt=i.data?.slice(0,10)===dia?i.data:'',n=nossos(i,dia),dsem=x=>fdia(x,{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','');
+  const poe=(s,h)=>{const e=cx.querySelector(s);if(e.dataset.k===h)return;const f=e.contains(document.activeElement)&&[...e.querySelectorAll('button')].indexOf(document.activeElement);e.innerHTML=h;e.dataset.k=h;if(f!==false&&f>=0)e.querySelectorAll('button')[f]?.focus()};
+  poe('#m-dias',l.map(([n,x])=>`<button data-dia1="${x}" aria-pressed="${!cal&&x===dia}"><b>${n}</b><small>${dsem(x)}</small></button>`).join('')+`<button data-cal aria-pressed="${cal}"><b>Escolher data</b><small>${cal?dsem(dia):'no calendário'}</small></button>`);
+  const c=cx.querySelector('#m-cal'),e=cx.querySelector('#f-dia');c.hidden=!cal;if(e!==document.activeElement)e.value=dia;
+  const hs=dt&&!v.includes(dt)?[...v,dt].sort():v;
+  poe('#m-horas',`<span class="rot">Horários de pico livres, ${esc(fdia(dia,{weekday:'long',day:'2-digit',month:'2-digit'}))}</span>${hs.length?`<div class="lista">${hs.map(x=>`<button class="hora num" data-vaga="${esc(x)}" aria-pressed="${x===dt}"><b>${esc(hcurta(x.slice(11,16)))}</b><small>${x===dt?'escolhido':x.slice(11)===doDia(dia)[0]?'sugerido':'livre'}</small></button>`).join('')}</div>`:'<p class="meta">Nenhum horário de pico livre neste dia. Escolha outro dia ou outro horário.</p>'}
+  ${n.length?`<p class="meta">Já marcado neste dia: ${n.map(x=>`${hcurta(x.data.slice(11,16))}, ${esc(x.titulo)}`).join('; ')}.</p>`:''}${i.ate&&dia>i.ate?`<p class="meta alerta">Este conteúdo só vale até ${fdia(i.ate)}.</p>`:''}<p class="meta" id="vaiem">${esc(vaiEm(i))}</p>`);
+  cx.querySelector('[data-semdata]').hidden=!i.data;
+}
+const vaiEm=(i,d=i.data)=>d&&new Date(d)>Date.now()?`Data escolhida: ${quando(d)}.`:`Se você aprovar sem escolher, fica para ${quando(semHora(i))}.`;
 const naRede=i=>!redeF||redesDe(i).includes(redeF);
 const url=u=>/^(midia\/|\/_blob\/)[\w.\/-]+$/.test(u||'')?u:'',link=u=>/^https:\/\//.test(u||'')?u:'';
 const capa=i=>url(i.midias?.[0]?.capa||i.midias?.[0]?.fotos?.[0]);
@@ -378,6 +415,7 @@ const vazio=(t,b='')=>`<div class="vazio"><img src="midia/flor.png" alt="">${esc
 /* gravação: uma por vez; a tela muda na hora e volta se falhar */
 function avisa(t,desfaz){const a=$('#aviso'),b=a.querySelector('button');a.querySelector('span').textContent=t;b.hidden=!desfaz;b.onclick=()=>{a.hidePopover();desfaz()};if(a.matches(':popover-open'))a.hidePopover();a.showPopover();clearTimeout(timer);timer=setTimeout(()=>a.matches(':popover-open')&&a.hidePopover(),desfaz?8000:5000)}
 function grava(i,campos){
+  if('data'in campos)delete escolha[i.id];
   const antes={};for(const k in campos)antes[k]=i[k]??null;
   if(!db){avisa('Sem conexão com o painel. Recarregue a página e tente de novo.');return Promise.resolve(false)}
   Object.assign(i,campos);
@@ -386,7 +424,7 @@ function grava(i,campos){
 function decide(i,status,extra={}){
   const campos={status,decididoEm:agora(),avisado:false,...campoTexto(i),...extra},dt=campos.data??i.data;
   // Aprovado sem data (ou com data que já passou) entra no próximo dia livre da programação padrão.
-  if(status==='aprovado'&&!ideia(i)&&!(dt&&new Date(dt)>Date.now()))campos.data=livres(i,1)[0];
+  if(status==='aprovado'&&!ideia(i)&&!(dt&&new Date(dt)>Date.now()))campos.data=semHora(i);
   const volta={data:i.data??null,status:i.status,decididoEm:i.decididoEm??null,avisado:i.avisado??null,versao:i.versao??null};
   if(tela==='aprovar'){const l=naFila(),n=l.indexOf(i),p=l[n+1]||l[n-1];sel=p?.id||''}
   grava(i,campos).then(ok=>{if(!ok){sel=i.id;pinta();return}
@@ -423,17 +461,18 @@ function detalhe(i){
   ${fora||i.status==='postado'?'':campo('legenda','Legenda e hashtags')}
   ${i.legenda&&!ide?'<div class="linha" style="margin-top:8px"><button class="bt" data-copia>Copiar legenda</button></div>':''}
   ${fora?'':`<span class="rot">Onde postar</span><div class="linha">${Object.entries(REDES).map(([r,n])=>`<button class="rede ${r}" data-rede="${r}" aria-pressed="${redesDe(i).includes(r)}" ${fixo?'disabled':''}><i class="pt"></i>${n}</button>`).join('')}</div>`}
-  ${fora||ide||fixo?'':campo('data','Data e hora para postar','datetime-local')+`<div class="linha livres">${livres(i).map(d=>`<button class="bt" data-vaga="${d}" aria-pressed="${d===i.data}">${esc(quando(d))}</button>`).join('')}</div><p class="meta" id="vaiem" style="margin-top:8px">${esc(vaiEm(i))}</p>`}
+  ${fora||ide||fixo?'':`<div id="marca"><span class="rot">Quando postar</span><div id="m-dias"></div><div id="m-cal" hidden><label for="f-dia">Dia</label><input class="campo" id="f-dia" type="date" min="${hoje()}"></div><div id="m-horas"></div>
+  <div class="linha" id="m-fim"><button class="bt" data-outro aria-expanded="false">Outro horário</button><span class="linha" id="m-outro" hidden><input class="campo" id="f-hora" type="time" aria-label="Outro horário"><button class="bt" data-marca>Marcar</button></span><button class="bt" data-semdata hidden>Tirar a data</button></div></div>`}
   <div class="ref"><button class="bt" data-ref aria-pressed="${!!i.ref}">${i.ref?'É referência':'Usar como referência'}</button>${i.ref&&i.refPor?` <span class="meta">marcado por ${esc(i.refPor)}</span>`:''}
   ${i.ref?`<textarea id="f-refNota" data-c="refNota" data-de="${id}" aria-label="O que deu certo aqui" placeholder="O que deu certo aqui?">${esc(i.refNota)}</textarea>`:''}</div></div></div>`;
 }
 function pintaFicha(d,i){
   // Texto dos campos fica fora da chave: salvar ao sair do campo não pode redesenhar os botões no meio do clique.
-  const {mudouEm,avisado,nota,legenda,data,refNota,...resto}=i,chave=tela+aberta+JSON.stringify(resto)+ver[i.id]+livres(i);
+  const {mudouEm,avisado,nota,legenda,data,refNota,...resto}=i,chave=tela+aberta+JSON.stringify(resto)+ver[i.id];
   const f=document.activeElement,digitando=d.contains(f)&&f.matches('[data-c]')&&f.dataset.de===i.id;
   if((chave!==desenhado&&!digitando)||!d.querySelector('#det')){d.innerHTML=detalhe(i);desenhado=chave;const g=d.querySelector('.fotos');if(g)g.onscroll=()=>{const c=$('#conta');if(c)c.textContent=Math.round(g.scrollLeft/g.clientWidth)+1+' de '+g.children.length}}
   else d.querySelectorAll('[data-c]').forEach(e=>{const v=i[e.dataset.c]??'';if(e!==document.activeElement&&e.value!==v)e.value=v});
-  d.querySelectorAll('[data-vaga]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vaga===i.data));const q=d.querySelector('#vaiem');if(q)q.textContent=vaiEm(i);
+  pintaMarca(d,i);
 }
 function abre(id){if(!acha(id))return;salvaCampos();aberta=id;desenhado='';pinta();const d=$('#ficha');if(!d.open)d.showModal();d.scrollTop=0}
 function fecha(salva=true){if(salva)salvaCampos();aberta='';desenhado='';const d=$('#ficha');if(d.open)d.close();d.querySelector('section').innerHTML='';pinta()}
@@ -702,7 +741,12 @@ document.addEventListener('click',async e=>{
     if(D.s==='ajustar'){const n=$('#f-nota');if(!n.value.trim()){n.focus();avisa('Escreva o que mudar e toque em Pedir ajuste de novo.');return}}
     decide(i,D.s,D.ve?{versao:D.ve}:{});
   }
-  else if(D.vaga){grava(i,{...campoTexto(i),data:D.vaga,avisado:false}).then(ok=>ok&&avisa('Marcado para '+quando(D.vaga)+'.'));pinta()}
+  else if(D.vaga)marcaData(i,D.vaga);
+  else if(D.dia1){escolha[i.id]={dia:D.dia1};pinta()}
+  else if('cal'in D){escolha[i.id]={dia:diaAberto(i),cal:true};pinta();const f=$('#f-dia');f.focus();try{f.showPicker()}catch{}}
+  else if('outro'in D){const o=$('#m-outro');o.hidden=!o.hidden;b.setAttribute('aria-expanded',!o.hidden);if(!o.hidden)$('#f-hora').focus()}
+  else if('marca'in D){const h=$('#f-hora').value,dt=`${diaAberto(i)}T${h}`;if(!h){avisa('Escolha um horário.');return}if(new Date(dt)<=Date.now()){avisa('Esse horário já passou.');return}$('#m-outro').hidden=true;$('[data-outro]').setAttribute('aria-expanded',false);marcaData(i,dt)}
+  else if('semdata'in D)marcaData(i,'');
   else if(D.rede){const r=redesDe(i),x=r.includes(D.rede)?r.filter(y=>y!==D.rede):[...r,D.rede];if(!x.length){avisa('Escolha pelo menos uma rede.');return}grava(i,{...campoTexto(i),redes:x,avisado:false});pinta()}
   else if('ref'in D){grava(i,{...campoTexto(i),ref:!i.ref,refPor:'Davi'});pinta();avisa(i.ref?'Entrou nas Referências.':'Saiu das Referências.')}
   else if('copia'in D){try{await navigator.clipboard.writeText($('#f-legenda')?.value??i.legenda);avisa('Legenda copiada.')}catch{avisa('O navegador não deixou copiar. Selecione o texto da legenda.')}}
@@ -732,6 +776,11 @@ document.addEventListener('dragstart',e=>{const b=e.target.closest?.('[draggable
 document.addEventListener('dragover',e=>{const c=e.target.closest?.('[data-cel]');document.querySelectorAll('.cai').forEach(x=>x!==c&&x.classList.remove('cai'));if(c&&levando){e.preventDefault();c.classList.add('cai')}});
 document.addEventListener('dragend',()=>{levando='';document.querySelectorAll('.cai').forEach(x=>x.classList.remove('cai'))});
 document.addEventListener('drop',e=>{const c=e.target.closest?.('[data-cel]'),i=acha(levando);if(!c||!i)return;e.preventDefault();mudaDia(i,c.dataset.cel)});
+function marcaData(i,dt){
+  const v=i.data??'',p=dt&&perto(i,dt);if(dt===v){delete escolha[i.id];pinta();return}
+  grava(i,{...campoTexto(i),data:dt,avisado:false}).then(ok=>ok&&avisa(dt?`Marcado para ${quando(dt)}.${p?` Fica perto de “${p.titulo}”.`:''}`:'Data retirada.',()=>{grava(i,{data:v});pinta()}));pinta();
+}
+document.addEventListener('change',e=>{if(e.target.id!=='f-dia')return;const i=atual(),d=e.target.value;if(i&&d>=hoje()&&d<=soma(hoje(),730)){escolha[i.id]={dia:d,cal:true};pinta()}});
 function mudaDia(i,d){const v=i.data??'',h=v.slice(11,16),novo=`${d}T${h&&h!==doDia(v.slice(0,10))[0]?h:doDia(d)[0]}`;if(novo===v)return;grava(i,{data:novo,avisado:false}).then(ok=>ok&&avisa('Marcado para '+quando(novo)+'.',()=>{grava(i,{data:v});pinta()}));pinta()}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1),velho={ideias:'ideias',programacao:'aprovados',ajustes:'ajustes',referencias:'referencias',recusados:'recusados'}[h];if(velho){pasta=velho;vai('pastas')}else vai(h)});
 let larg=innerWidth;new ResizeObserver(()=>{if(innerWidth!==larg){larg=innerWidth;desenhaGraf(false)}}).observe(document.body);
