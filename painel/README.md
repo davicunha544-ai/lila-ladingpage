@@ -72,7 +72,7 @@ Tela **Funil dos formatos**. O mapa liga cada formato ao resultado dos posts; o 
 
 ## Aprovados por estilo
 
-Tela **Aprovados por estilo**: tudo que está `aprovado`, `programado` ou `postado`, separado por `formato`, com vídeos e imagens em abas. Mostra só a versão aprovada (`versao`). O player segue sozinho para o próximo do mesmo estilo. O mesmo vídeo com ficha separada para cada rede (título com "(TikTok)" no fim) aparece uma vez só.
+Tela **Aprovados por estilo**: tudo que está `aprovado`, `programado` ou `postado`, separado por `formato`, com vídeos e imagens em abas. Os que estão em `ajustar` também aparecem, no fim da fileira, com a etiqueta "Em ajuste" e o que foi pedido. Mostra só a versão aprovada (`versao`). O player segue sozinho para o próximo do mesmo estilo. O mesmo vídeo com ficha separada para cada rede (título com "(TikTok)" no fim) aparece uma vez só.
 
 ## Ciclo
 

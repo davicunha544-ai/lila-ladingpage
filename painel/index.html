@@ -314,7 +314,7 @@ dialog::backdrop{background:#17050966}
 .chips [aria-pressed=true]{background:var(--vinho);color:var(--novinho);border-color:transparent}.chips [aria-pressed=true] small{color:inherit}
 .trilho{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:6px}.trilho>*{scroll-snap-align:start}
 .trilho.tudo{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));overflow:visible}
-.est>header{flex-wrap:nowrap}.est>header .bt{flex:none}.est .it{background:var(--fundo)}.est .it.v .c{aspect-ratio:9/16;position:relative}
+.est>header{flex-wrap:nowrap}.est>header .bt{flex:none}.est .it{background:var(--fundo)}.est .c{position:relative}.est .tag{position:absolute;left:10px;top:10px;border-radius:12px;padding:4px 10px;font-size:13px;font-weight:800;background:#c9a8fb;color:#3a0a1a}.est .t small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.est .it.v .c{aspect-ratio:9/16;position:relative}
 .est .it.v .c::after{content:"";position:absolute;left:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:#170509b3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 7l8 5-8 5z'/%3E%3C/svg%3E") center/28px}
 #assistir{margin:0;width:100vw;height:100dvh;border-radius:0;background:#170509;color:#f7f1ea;overflow:hidden}
 #assistir[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;animation:none}
@@ -653,22 +653,23 @@ function formatos(){
 const PADRAO={serie:'Série em anime',post:'Post estilo X',carrossel:'Carrossel com boneca'};
 /* aprovados por estilo */
 let estilo='',midia1='video',sequencia=[],vez=0;
-// Uma entrada por versão aprovada. O mesmo vídeo com ficha separada para cada rede aparece uma vez só.
+// Uma entrada por versão aprovada, mais os que estão em ajuste, sempre no fim da fileira. O mesmo vídeo com ficha separada para cada rede aparece uma vez só.
 function aprovou(){
   const g=new Map();
   for(const i of itens){
-    if(ideia(i)||!['aprovado','programado','postado'].includes(i.status))continue;
+    if(ideia(i)||!['aprovado','programado','postado','ajustar'].includes(i.status))continue;
     const m=i.midias||[],l=i.versao==='A e B'?m:[m.find(y=>y.v===i.versao)||m[0]].filter(Boolean);
     for(const x of l){
-      const f=formatoDe(i),t=String(i.titulo||'').replace(/ \(TikTok\)$/,''),video=!!url(x.video),k=[f,video?'v':'i',t,l.length>1?x.v:''].join('|').toLowerCase(),a=g.get(k);
+      const f=formatoDe(i),t=String(i.titulo||'').replace(/ \(TikTok\)$/,''),video=!!url(x.video),k=[f,video?'v':'i',t,l.length>1?x.v:'',i.status==='ajustar'?'ajuste':''].join('|').toLowerCase(),a=g.get(k);
       if(a){a.redes=[...new Set([...a.redes,...redesDe(i)])];if(i.status==='postado'&&a.i.status!=='postado')Object.assign(a,{i,x})}
       else g.set(k,{k,i,x,f,t:l.length>1?`${t} (versão ${x.v})`:t,video,redes:redesDe(i)});
     }
   }
-  return[...g.values()].sort((a,b)=>(diaDe(a.i)||'9').localeCompare(diaDe(b.i)||'9'));
+  const aj=e=>+(e.i.status==='ajustar');
+  return[...g.values()].sort((a,b)=>aj(a)-aj(b)||(diaDe(a.i)||'9').localeCompare(diaDe(b.i)||'9'));
 }
-const situacao=i=>({aprovado:'Aprovado',programado:'Programado',postado:'Postado'}[i.status])+(diaDe(i)?(i.status==='postado'?' em ':' para ')+fdia(diaDe(i)):'');
-function cartaz(e){const c=url(e.x.capa||e.x.fotos?.[0]);return`<button class="it ${e.video?'v':''}" data-toca="${esc(e.k)}"><span class="c">${c?`<img loading="lazy" src="${c}" alt="">`:''}</span><span class="t">${esc(e.t)}<small>${e.redes.map(r=>`<i class="pt ${r}" title="${REDES[r]}"></i>`).join('')} ${situacao(e.i)}</small></span></button>`}
+const situacao=i=>i.status==='ajustar'?`Em ajuste${i.nota?.trim()?': '+i.nota.trim():''}`:({aprovado:'Aprovado',programado:'Programado',postado:'Postado'}[i.status])+(diaDe(i)?(i.status==='postado'?' em ':' para ')+fdia(diaDe(i)):'');
+function cartaz(e){const c=url(e.x.capa||e.x.fotos?.[0]);return`<button class="it ${e.video?'v':''}" data-toca="${esc(e.k)}"><span class="c">${c?`<img loading="lazy" src="${c}" alt="">`:''}${e.i.status==='ajustar'?'<b class="tag">Em ajuste</b>':''}</span><span class="t">${esc(e.t)}<small>${e.redes.map(r=>`<i class="pt ${r}" title="${REDES[r]}"></i>`).join('')} ${esc(situacao(e.i))}</small></span></button>`}
 function toca(k){
   const l=aprovou(),e=l.find(x=>x.k===k);if(!e)return;
   sequencia=l.filter(x=>x.f===e.f&&x.video===e.video);vez=sequencia.indexOf(e);
@@ -832,7 +833,7 @@ estilos(){
   const fs=Object.entries(g).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0])),um=g[estilo]?estilo:'',vis=um?[[um,g[um]]]:fs;
   return`<div class="linha" style="margin-bottom:12px"><div class="seg">${[['video','Vídeos'],['imagem','Imagens']].map(([k,n])=>`<button data-midia1="${k}" aria-pressed="${k===midia1}">${n} ${q[k]}</button>`).join('')}</div></div>
   ${fs.length>1?`<div class="chips">${[['','Todos os estilos',l.length],...fs.map(([f,x])=>[f,f,x.length])].map(([k,n,c])=>`<button class="bt" data-estilo="${esc(k)}" aria-pressed="${k===um}">${esc(n)} <small>${c}</small></button>`).join('')}</div>`:''}
-  ${fs.length?`<div class="grade">${vis.map(([f,x])=>`<section class="card est ${!um&&x.length<4?'g6':'g12'}"><header><h2>${esc(f)} (${x.length})</h2><button class="bt" data-toca="${esc(x[0].k)}">${midia1==='video'?x.length>1?'Assistir todos':'Assistir':x.length>1?'Ver todas':'Ver'}</button></header><div class="trilho ${um?'tudo':''}">${x.map(cartaz).join('')}</div></section>`).join('')}</div>`:`<div class="card">${vazio(!carregou?erro||'Carregando os conteúdos…':midia1==='video'?'Nenhum vídeo aprovado ainda.':'Nenhuma imagem aprovada ainda.')}</div>`}`},
+  ${fs.length?`<div class="grade">${vis.map(([f,x])=>`<section class="card est ${!um&&x.length<4?'g6':'g12'}"><header><h2>${esc(f)} (${x.length})</h2>${x.some(e=>e.i.status==='ajustar')?`<span class="soft">${x.filter(e=>e.i.status==='ajustar').length} em ajuste</span>`:''}<button class="bt" data-toca="${esc(x[0].k)}">${midia1==='video'?x.length>1?'Assistir todos':'Assistir':x.length>1?'Ver todas':'Ver'}</button></header><div class="trilho ${um?'tudo':''}">${x.map(cartaz).join('')}</div></section>`).join('')}</div>`:`<div class="card">${vazio(!carregou?erro||'Carregando os conteúdos…':midia1==='video'?'Nenhum vídeo aprovado ainda.':'Nenhuma imagem aprovada ainda.')}</div>`}`},
 pastas(){
   const p=PASTAS.find(x=>x[0]===pasta);
   if(!p)return`<div id="pastas">${PASTAS.map(x=>pastaHtml(x,itens.filter(x[4]))).join('')}</div>`;
