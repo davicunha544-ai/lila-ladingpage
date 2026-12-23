@@ -97,7 +97,7 @@ O botão **Buscar** pesquisa na web pela página. O Claude também pode gravar a
 O Claude lê e grava as quatro coleções pelas ferramentas de banco do artefato (MCP). O artefato precisa declarar `db` com regras para `itens`, `metricas`, `secretario` e `tendencias` (leitura `view`, escrita `admin`), `comments`, `assets` e `sample` com `webSearch: true` (secretário e busca de tendências).
 
 1. Pedido novo: ler `secretario` com `pedido: true` e sem `feito`, fazer, responder com `de: claude` e marcar `feito: true`.
-2. Números: uma tarefa agendada no computador do Davi lê o Instagram e o TikTok duas vezes por dia e grava em `metricas`, `medidas` e `numeros`. Nunca estimar.
+2. Números: ler os insights do Instagram e o TikTok Studio e gravar em `metricas`, `medidas` e `numeros`. O botão **Atualizar agora**, na Evolução, pede isso ao Claude. Nunca estimar.
 3. O secretário da página pode marcar data e anotar pedido. Ele não aprova, não programa e não publica.
 
 ## Vercel
