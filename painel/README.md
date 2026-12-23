@@ -25,6 +25,10 @@ Coleção `itens`, um documento por conteúdo:
 | `arquivo` | onde está o original para programar |
 | `avisado` | o Claude já recebeu essa decisão |
 | `ordem` | posição na fila |
+| `formato` | formato do conteúdo, em texto livre, igual em todos do mesmo formato. Vazio, vale o padrão do tipo (`PADRAO`) |
+| `resultado` | só se o Davi marcou à mão: `viral`, `bem`, `meio` ou `flop`. Vazio, vale a conta |
+| `medidas` | leituras de cada rede: `{rede, em, horas, views, envios, curtidas, comentarios, salvos, seguidores, tempo, duracao, completo, naoSeguidores}`. `horas` é há quanto tempo saiu; `tempo` e `duracao` em segundos. Só acrescentar, nunca trocar as antigas |
+| `licoes` | `{instagram, tiktok}`: por que deu certo ou flopou |
 | `redes` | onde postar: lista com `instagram` e/ou `tiktok`. Sem o campo, episódio vale para as duas e o resto para o Instagram |
 
 Coleção `metricas`, um documento por rede e dia, id `<rede>-AAAA-MM-DD`:
@@ -35,6 +39,9 @@ Coleção `metricas`, um documento por rede e dia, id `<rede>-AAAA-MM-DD`:
 | `dia` | `AAAA-MM-DD` |
 | `seguidores` | total no fim do dia (número) |
 | `views`, `alcance`, `interacoes` | soma daquele dia (número). Sem dado, deixe o campo de fora; não use zero |
+| `desde` | `AAAA-MM-DD`, só quando o número soma vários dias (de `desde` até `dia`) |
+| `total` | `{views, interacoes}`: soma de todos os posts da rede naquela leitura. O dia seguinte é a diferença |
+| `lidoEm` | hora ISO da leitura |
 
 Coleção `secretario`, um documento por mensagem:
 
@@ -53,6 +60,15 @@ Aprovar sem data marca o próximo dia livre do formato. Se `ate` vence antes, va
 Em **Quando postar**, ele escolhe o dia (hoje, próximo dia útil, fim de semana, sugerido ou no calendário) e vê os horários de pico livres. Livre é daqui a 3 horas ou mais e a 2 horas ou mais de outro conteúdo com data. Os horários ficam em `PICOS` e são os gerais do Brasil, não medidos na conta da Lila. Os feriados ficam em `FERIADO`.
 
 Isso só marca a data no painel; quem programa no Instagram é o Claude, depois do aviso.
+
+## Funil dos formatos
+
+Tela **Funil dos formatos**. O mapa liga cada formato ao resultado dos posts; o funil diz o próximo passo.
+
+- Cada post, em cada rede, recebe o veredito da tela **Validação** (`julga()`), 48 horas depois de sair: chegou em gente, prendeu, foi enviado.
+- **Viralizou**: 5x o normal e 5 mil views ou mais. **Foi bem**: passou em duas perguntas ou mais. **Na média**: em uma. **Flopou**: em nenhuma.
+- O formato fica **Em teste** até ter 3 posts medidos. Depois: maioria boa, **Fazer mais**; maioria ruim, **Parar**; no meio, **Mudar e testar de novo**. Um viral já basta para **Fazer mais**.
+- Todo conteúdo novo entra com `formato`. Referência de fora (`tipo: externo`) também, para servir de molde.
 
 ## Ciclo
 
@@ -81,7 +97,7 @@ O botão **Buscar** pesquisa na web pela página. O Claude também pode gravar a
 O Claude lê e grava as quatro coleções pelas ferramentas de banco do artefato (MCP). O artefato precisa declarar `db` com regras para `itens`, `metricas`, `secretario` e `tendencias` (leitura `view`, escrita `admin`), `comments`, `assets` e `sample` com `webSearch: true` (secretário e busca de tendências).
 
 1. Pedido novo: ler `secretario` com `pedido: true` e sem `feito`, fazer, responder com `de: claude` e marcar `feito: true`.
-2. Números: gravar um documento por rede e dia em `metricas`. Nunca estimar.
+2. Números: uma tarefa agendada no computador do Davi lê o Instagram e o TikTok duas vezes por dia e grava em `metricas`, `medidas` e `numeros`. Nunca estimar.
 3. O secretário da página pode marcar data e anotar pedido. Ele não aprova, não programa e não publica.
 
 ## Vercel
