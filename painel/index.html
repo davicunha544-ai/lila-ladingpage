@@ -312,6 +312,9 @@ dialog::backdrop{background:#17050966}
 /* em ajuste: o vídeo, o que foi pedido e se o Claude já recebeu */
 .ajs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}.aj{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:start}
 .aj .it.v .c{aspect-ratio:9/16}.aj h3{font-size:17px;font-weight:800;line-height:1.25;margin:0}.aj .meta{margin:4px 0 0}.aj blockquote{margin:12px 0;padding:12px 14px;border-radius:16px;background:var(--orqbg);font-weight:700;line-height:1.35;overflow-wrap:anywhere}.aj blockquote small{display:block;font-size:13px;color:var(--soft);font-weight:700;margin-bottom:2px}
+/* tirar dos aprovados: Programei e Postei embaixo do cartaz */
+.cx{display:flex;flex-direction:column;gap:6px;min-width:0}.cx>.it{flex:1 0 auto}.mv{display:flex;gap:6px}.mv .bt{flex:1 1 auto;padding:0 6px;font-size:13px;justify-content:center;text-align:center}
+.lote{margin:26px 0 12px}.lote:first-child{margin-top:0}.lote+.soft{margin:-6px 0 12px}
 /* aprovados por estilo: uma fileira por estilo e um player que segue no mesmo estilo */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.chips .bt{padding:0 15px}.chips .bt small{color:var(--soft);font-size:14px}
 .chips [aria-pressed=true]{background:var(--vinho);color:var(--novinho);border-color:transparent}.chips [aria-pressed=true] small{color:inherit}
@@ -374,10 +377,10 @@ dialog #det{padding:0 26px 28px}
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const ICO={ajustes:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',estilos:'M4 6h16v12H4zM10 9.500v5l4.500-2.500z',funil:'M3 5h18l-7 8.500V19l-4 2v-7.500z',validar:'M5 4h14v16H5zM8.500 9l1.500 1.500L12.500 8M15 9.500h1.500M8.500 15l1.500 1.500 2.500-2.500M15 15.500h1.500',inicio:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',aprovar:'M4 12.5l5 5L20 6.5',pastas:'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',agenda:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5V7M16 3.5V7',redes:'M3 17l5-6 4 3.5L20 6M15 6h5v5',secretario:'M20 11.5a7.5 7.5 0 0 1-7.500 7.500H5l1.500-3A7.500 7.500 0 1 1 20 11.500z',menu:'M4 7h16M4 12h16M4 17h10',fechar:'M6 6l12 12M18 6L6 18',buscar:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',seta:'M12 19V5M6 11l6-6 6 6',emalta:'M12 3c1 4 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2.200-4.500.3 1.800 1 2.500 1.800 2.800C10.200 8.500 10.500 5.500 12 3z',lampada:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z',antes:'M15 5l-7 7 7 7',depois:'M9 5l7 7-7 7'};
+const ICO={programados:'M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16zM12 8v4.500l3 2',postados:'M20 4L10 14M20 4l-6 16-4-6-6-4z',ajustes:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',estilos:'M4 6h16v12H4zM10 9.500v5l4.500-2.500z',funil:'M3 5h18l-7 8.500V19l-4 2v-7.500z',validar:'M5 4h14v16H5zM8.500 9l1.500 1.500L12.500 8M15 9.500h1.500M8.500 15l1.500 1.500 2.500-2.500M15 15.500h1.500',inicio:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',aprovar:'M4 12.5l5 5L20 6.5',pastas:'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',agenda:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5V7M16 3.5V7',redes:'M3 17l5-6 4 3.5L20 6M15 6h5v5',secretario:'M20 11.5a7.5 7.5 0 0 1-7.500 7.500H5l1.500-3A7.500 7.500 0 1 1 20 11.500z',menu:'M4 7h16M4 12h16M4 17h10',fechar:'M6 6l12 12M18 6L6 18',buscar:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',seta:'M12 19V5M6 11l6-6 6 6',emalta:'M12 3c1 4 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2.200-4.500.3 1.800 1 2.500 1.800 2.800C10.200 8.500 10.500 5.500 12 3z',lampada:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z',antes:'M15 5l-7 7 7 7',depois:'M9 5l7 7-7 7'};
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
-const MENU=[['O dia a dia',[['inicio','Início'],['aprovar','Aprovar'],['ajustes','Em ajuste'],['agenda','Agenda'],['secretario','Secretário']]],['Conteúdo',[['emalta','Em alta'],['estilos','Aprovados por estilo'],['pastas','Pastas']]],['Resultado',[['funil','Funil dos formatos'],['validar','Validação'],['redes','Evolução das redes']]]];
-const TITULO={inicio:'',aprovar:'Aprovar',emalta:'Em alta',pastas:'Pastas',estilos:'Aprovados por estilo',ajustes:'Em ajuste',agenda:'Agenda',redes:'Evolução das redes',validar:'Validação',funil:'Funil dos formatos',secretario:'Secretário'};
+const MENU=[['O dia a dia',[['inicio','Início'],['aprovar','Aprovar'],['ajustes','Em ajuste'],['agenda','Agenda'],['secretario','Secretário']]],['Conteúdo',[['emalta','Em alta'],['estilos','Aprovados por estilo'],['programados','Programados'],['postados','Postados'],['pastas','Pastas']]],['Resultado',[['funil','Funil dos formatos'],['validar','Validação'],['redes','Evolução das redes']]]];
+const TITULO={inicio:'',aprovar:'Aprovar',emalta:'Em alta',pastas:'Pastas',estilos:'Aprovados por estilo',ajustes:'Em ajuste',programados:'Programados',postados:'Postados',agenda:'Agenda',redes:'Evolução das redes',validar:'Validação',funil:'Funil dos formatos',secretario:'Secretário'};
 const REDES={instagram:'Instagram',tiktok:'TikTok'};
 const TIPOS={reel:'Reels',serie:'Série',carrossel:'Carrosséis',post:'Posts',ideia:'Ideias',externo:'De outras páginas'};
 const UM={reel:'Reel',serie:'Episódio',carrossel:'Carrossel',post:'Post',ideia:'Ideia',externo:'Referência de fora'};
@@ -505,6 +508,7 @@ function detalhe(i){
   let b='';
   if(['aprovar','ajustar'].includes(i.status))b=(m.length>1?`<button class="bt sim" data-s="aprovado" data-ve="${esc(v)}">Aprovar versão ${esc(v)}</button><button class="bt" data-s="aprovado" data-ve="A e B">Aprovar as duas</button>`:`<button class="bt sim" data-s="aprovado">Aprovar</button>`)+(i.status==='aprovar'?`<button class="bt" data-s="ajustar">Pedir ajuste</button>`:'')+`<button class="bt" data-s="recusado">Recusar</button>`;
   else if(['aprovado','recusado'].includes(i.status))b=`<button class="bt" data-s="aprovar">Voltar para a fila</button>`;
+  if(!ide&&!fora){const mb=(p,n)=>`<button class="bt" data-move="${p}" data-ids="${id}">${n}</button>`;if(i.status==='aprovado')b=mb('programado','Já programei')+mb('postado','Já postei')+b;else if(i.status==='programado')b=mb('postado','Já postei')+mb('aprovado','Voltar para os aprovados');else if(i.status==='postado'&&i.postadoEm)b=mb('aprovado','Voltar para os aprovados')}
   const nums=Object.entries(i.numeros||{}).map(([k,x])=>`<div><strong>${esc(x)}</strong>${esc(k)}</div>`).join('');
   return`<div id="det">${palco(i)}<div><p class="meta">${esc(UM[i.tipo]||'')} · ${esc(STATUS[i.status]||'')}${i.versao&&m.length>1?' · versão '+esc(i.versao):''}${fixo&&i.data?' · '+esc(quando(i.data)):''}</p>
   <h2>${esc(i.titulo)}</h2>${nums?`<div class="nums">${nums}</div>`:''}${historico(i)}
@@ -515,7 +519,8 @@ function detalhe(i){
   ${fora?'':campo('nota',i.status==='ajustar'?'O que mudar':'Seu comentário','textarea','Ex.: troca a frase, corta o começo')}
   ${fora||i.status==='postado'?'':campo('legenda','Legenda e hashtags')}
   ${i.legenda&&!ide?'<div class="linha" style="margin-top:8px"><button class="bt" data-copia>Copiar legenda</button></div>':''}
-  ${fora?'':`<span class="rot">Onde postar</span><div class="linha">${Object.entries(REDES).map(([r,n])=>`<button class="rede ${r}" data-rede="${r}" aria-pressed="${redesDe(i).includes(r)}" ${fixo?'disabled':''}><i class="pt"></i>${n}</button>`).join('')}</div>`}
+  ${i.postadoEm&&i.status==='postado'?`<label for="f-saiu">Quando saiu</label><input class="campo" id="f-saiu" type="datetime-local" data-c="data" data-de="${id}" max="${agoraLocal()}" value="${esc(i.data)}">`:''}
+  ${fora?'':`<span class="rot">${i.status==='postado'?'Onde saiu':'Onde postar'}</span><div class="linha">${Object.entries(REDES).map(([r,n])=>`<button class="rede ${r}" data-rede="${r}" aria-pressed="${redesDe(i).includes(r)}" ${fixo&&!(i.postadoEm&&i.status==='postado')?'disabled':''}><i class="pt"></i>${n}</button>`).join('')}</div>`}
   ${fora||ide||fixo?'':`<div id="marca"><span class="rot">Quando postar</span><div id="m-dias"></div><div id="m-cal" hidden><label for="f-dia">Dia</label><input class="campo" id="f-dia" type="date" min="${hoje()}"></div><div id="m-horas"></div>
   <div class="linha" id="m-fim"><button class="bt" data-outro aria-expanded="false">Outro horário</button><span class="linha" id="m-outro" hidden><input class="campo" id="f-hora" type="time" aria-label="Outro horário"><button class="bt" data-marca>Marcar</button></span><button class="bt" data-semdata hidden>Tirar a data</button></div></div>`}
   <div class="ref"><button class="bt" data-ref aria-pressed="${!!i.ref}">${i.ref?'É referência':'Usar como referência'}</button>${i.ref&&i.refPor?` <span class="meta">marcado por ${esc(i.refPor)}</span>`:''}
@@ -660,19 +665,32 @@ let estilo='',midia1='video',sequencia=[],vez=0;
 function aprovou(){
   const g=new Map();
   for(const i of itens){
-    if(ideia(i)||!['aprovado','programado','postado','ajustar'].includes(i.status))continue;
+    if(ideia(i)||!['aprovado','ajustar'].includes(i.status))continue;
     const m=i.midias||[],l=i.versao==='A e B'?m:[m.find(y=>y.v===i.versao)||m[0]].filter(Boolean);
     for(const x of l){
       const f=formatoDe(i),t=String(i.titulo||'').replace(/ \(TikTok\)$/,''),video=!!url(x.video),k=[f,video?'v':'i',t,l.length>1?x.v:'',i.status==='ajustar'?'ajuste':''].join('|').toLowerCase(),a=g.get(k);
-      if(a){a.redes=[...new Set([...a.redes,...redesDe(i)])];if(i.status==='postado'&&a.i.status!=='postado')Object.assign(a,{i,x})}
-      else g.set(k,{k,i,x,f,t:l.length>1?`${t} (versão ${x.v})`:t,video,redes:redesDe(i)});
+      if(a){a.redes=[...new Set([...a.redes,...redesDe(i)])];a.junto.push(i.id)}
+      else g.set(k,{k,i,x,f,t:l.length>1?`${t} (versão ${x.v})`:t,video,redes:redesDe(i),junto:[i.id]});
     }
   }
   const aj=e=>+(e.i.status==='ajustar');
   return[...g.values()].sort((a,b)=>aj(a)-aj(b)||(diaDe(a.i)||'9').localeCompare(diaDe(b.i)||'9'));
 }
 const situacao=i=>i.status==='ajustar'?`Em ajuste${i.nota?.trim()?': '+i.nota.trim():''}`:({aprovado:'Aprovado',programado:'Programado',postado:'Postado'}[i.status])+(diaDe(i)?(i.status==='postado'?' em ':' para ')+fdia(diaDe(i)):'');
-function cartaz(e){const c=url(e.x.capa||e.x.fotos?.[0]);return`<button class="it ${e.video?'v':''}" data-toca="${esc(e.k)}"><span class="c">${c?`<img loading="lazy" src="${c}" alt="">`:''}${e.i.status==='ajustar'?'<b class="tag">Em ajuste</b>':''}</span><span class="t">${esc(e.t)}<small>${e.redes.map(r=>`<i class="pt ${r}" title="${REDES[r]}"></i>`).join('')} ${esc(situacao(e.i))}</small></span></button>`}
+const mover=(ids,l)=>`<div class="mv">${l.map(([p,n])=>`<button class="bt" data-move="${p}" data-ids="${esc(ids.join(' '))}">${n}</button>`).join('')}</div>`;
+function cartaz(e){const c=url(e.x.capa||e.x.fotos?.[0]);return`<div class="cx"><button class="it ${e.video?'v':''}" data-toca="${esc(e.k)}"><span class="c">${c?`<img loading="lazy" src="${c}" alt="">`:''}${e.i.status==='ajustar'?'<b class="tag">Em ajuste</b>':''}</span><span class="t">${esc(e.t)}<small>${e.redes.map(r=>`<i class="pt ${r}" title="${REDES[r]}"></i>`).join('')} ${esc(situacao(e.i))}</small></span></button>${e.i.status==='aprovado'?mover(e.junto,[['programado','Programei'],['postado','Postei']]):''}</div>`}
+// Muda de pasta sem mexer no que já está salvo. postadoEm marca o que o Davi moveu à mão, para poder voltar.
+const agoraLocal=()=>{const d=new Date();return`${iso(d)}T${dois(d.getHours())}:${dois(d.getMinutes())}`};
+function move(ids,para){
+  const l=ids.map(acha).filter(Boolean);if(!l.length)return;
+  const i=l[0],txt=aberta===i.id?campoTexto(i):{},futura=x=>x.data&&new Date(x.data)>Date.now();
+  if(para==='programado'&&!l.every(futura)){if(aberta!==i.id)abre(i.id);avisa('Marque o dia em Quando postar e toque em Já programei.');$('#marca')?.scrollIntoView({block:'center'});return}
+  const volta=l.map(x=>[x,{status:x.status,data:x.data??null,postadoEm:x.postadoEm??null}]),era=i.status;
+  const feito=l.map(x=>grava(x,{...(x===i?txt:{}),status:para,...(para==='postado'?{data:x.data&&!futura(x)?x.data:agoraLocal(),postadoEm:agora()}:para==='aprovado'?{postadoEm:null,...(x.data&&!futura(x)?{data:null}:{})}:{})}));
+  if(aberta)fecha(false);pinta();
+  Promise.all(feito).then(r=>r.every(Boolean)&&avisa({programado:'Foi para Programados.',postado:'Foi para Postados.',aprovado:era==='programado'?'Voltou para os aprovados. Se já está agendado na rede, cancele lá também.':'Voltou para os aprovados.'}[para],()=>{for(const[x,v]of volta)grava(x,v);pinta()}));
+}
+const cartao=(i,extra,bt)=>`<div class="cx"><button class="it" data-abre="${esc(i.id)}"><span class="c">${capa(i)?`<img loading="lazy" src="${capa(i)}" alt="">`:`<span>${esc(i.titulo)}</span>`}</span><span class="t">${capa(i)?esc(i.titulo):''}<small>${pontos(i)} ${esc(extra)}</small></span></button>${bt.length?mover([i.id],bt):''}</div>`;
 function toca(k,aj){
   const l=aprovou(),e=l.find(x=>x.k===k);if(!e)return;
   sequencia=l.filter(x=>aj?x.i.status==='ajustar':x.f===e.f&&x.video===e.video);vez=sequencia.indexOf(e);
@@ -835,6 +853,15 @@ ajustes(){
   const um=i=>{const x=e.find(y=>y.i===i),c=capa(i);return`<article class="card aj">${x?`<button class="it ${x.video?'v':''}" data-toca="${esc(x.k)}" aria-label="${x.video?'Assistir':'Ver'}: ${esc(i.titulo)}"><span class="c">${c?`<img loading="lazy" src="${c}" alt="">`:''}</span></button>`:mini(i)}<div><h3>${esc(i.titulo)}</h3><p class="meta">${esc(formatoDe(i))}${i.decididoEm?` · pedido ${esc(quando(i.decididoEm))}`:''}</p><blockquote><small>Você pediu</small>${esc(i.nota?.trim()||'Nada escrito ainda.')}</blockquote><button class="bt" data-abre="${esc(i.id)}">${i.nota?.trim()?'Mudar ou aprovar':'Escrever o pedido'}</button></div></article>`};
   if(!l.length)return`<div class="card">${vazio(!carregou?erro||'Carregando os conteúdos…':'Nada em ajuste. Quando você pedir uma mudança, ela aparece aqui.')}</div>`;
   return(falta.length?`<div class="linha" style="margin-bottom:12px"><h2 style="flex:1 1 auto">Falta avisar o Claude (${falta.length})</h2><button class="bt orq" data-soajuste>Avisar só os ajustes</button></div><div class="ajs">${falta.map(um).join('')}</div>`:'')+(foi.length?`<h2 style="margin:${falta.length?'28px':'0'} 0 12px">O Claude já recebeu (${foi.length})</h2><div class="ajs">${foi.map(um).join('')}</div>`:'')},
+programados(){
+  const de=f=>itens.filter(i=>f(i)&&!ideia(i)&&naRede(i)).sort((a,b)=>(a.data||'9').localeCompare(b.data||'9')),p=de(i=>i.status==='programado'),passou=p.filter(i=>i.data&&new Date(i.data)<=Date.now()),vem=p.filter(i=>!passou.includes(i)),falta=de(i=>i.status==='aprovado'&&i.data&&new Date(i.data)>Date.now());
+  const bloco=(l,n,s,bt)=>l.length?`<h2 class="lote">${n} (${l.length})</h2>${s?`<p class="soft">${s}</p>`:''}<div class="cartoes">${l.map(i=>cartao(i,i.data?quando(i.data):'Sem data',bt)).join('')}</div>`:'';
+  return`<div class="linha" style="margin-bottom:16px">${segRede()}</div>`+(p.length+falta.length?'<div>'+bloco(passou,'Já passou da hora','Saiu mesmo? Toque em Postei.',[['postado','Postei'],['aprovado','Voltar']])+bloco(vem,'Vai sair','',[['postado','Postei'],['aprovado','Voltar']])+bloco(falta,'Com dia marcado, falta programar','',[['programado','Programei'],['postado','Postei']])+'</div>':`<div class="card">${vazio(!carregou?erro||'Carregando os conteúdos…':'Nada programado. Nos aprovados, toque em Programei para trazer o conteúdo para cá.')}</div>`)},
+postados(){
+  const l=itens.filter(i=>i.status==='postado'&&naRede(i)).sort((a,b)=>(diaDe(b)||'0').localeCompare(diaDe(a)||'0')||(b.data||'').localeCompare(a.data||'')),g={};
+  for(const i of l){const d=diaDe(i);(g[d?fdia(d,{month:'long',year:'numeric'}):'Sem data']??=[]).push(i)}
+  const v=i=>{const n=lenum(i.numeros?.views);return(diaDe(i)?fdia(diaDe(i)):'Sem data')+(n!=null?` · ${fnum(n)} views`:' · sem números ainda')};
+  return`<div class="linha" style="margin-bottom:16px">${segRede()}</div>`+(l.length?'<div>'+Object.entries(g).map(([m,x])=>`<h2 class="lote">${esc(m[0].toUpperCase()+m.slice(1))} (${x.length})</h2><div class="cartoes">${x.map(i=>cartao(i,v(i),i.postadoEm?[['aprovado','Voltar']]:[])).join('')}</div>`).join('')+'</div>':`<div class="card">${vazio(!carregou?erro||'Carregando os conteúdos…':'Nada postado ainda. Nos aprovados, toque em Postei para trazer o conteúdo para cá.')}</div>`)},
 estilos(){
   const a=aprovou(),q={video:a.filter(e=>e.video).length,imagem:a.filter(e=>!e.video).length},l=a.filter(e=>e.video===(midia1==='video')),g={};
   for(const e of l)(g[e.f]??=[]).push(e);
@@ -895,7 +922,7 @@ function pintaPapo(){
 const pendentes=()=>itens.filter(i=>['aprovado','ajustar'].includes(i.status)&&!i.avisado),pedidosNovos=()=>msgs.filter(x=>x.pedido&&!x.avisado&&!x.feito);
 function pinta(entra){
   const n=daFila('conteudo').length+daFila('ideia').length,q=pendentes().length+pedidosNovos().length,b=$('#avisar');
-  const conta={aprovar:n,ajustes:itens.filter(i=>i.status==='ajustar').length,emalta:tend.filter(t=>naGaveta(t)==='nova').length},ct=(v,c='')=>v?`<b class="ct num ${c}">${v}</b>`:'';
+  const conta={aprovar:n,programados:itens.filter(i=>i.status==='programado').length,ajustes:itens.filter(i=>i.status==='ajustar').length,emalta:tend.filter(t=>naGaveta(t)==='nova').length},ct=(v,c='')=>v?`<b class="ct num ${c}">${v}</b>`:'';
   const ramo={pastas:()=>PASTAS.map(p=>`<button class="ln" data-pasta="${p[0]}" ${p[0]===pasta?'aria-current="true"':''}><span>${p[1]}</span>${ct(itens.filter(p[4]).length)}</button>`).join(''),redes:()=>Object.entries(REDES).map(([r,x])=>`<button class="ln" data-verrede="${r}" ${redeF===r?'aria-current="true"':''}><i class="pt ${r}"></i><span>${x}</span></button>`).join('')};
   const nav=`<div class="cab"><img src="midia/flor.png" alt=""><div><b>Lila</b><small>@lila.armario</small></div><button id="fechaLado" data-veu aria-label="Fechar o menu">${ico('fechar')}</button></div><button id="dobra" data-dobra aria-label="Abrir ou recolher o menu">${ico('antes')}</button>
   <div class="acao"><button data-busca title="Buscar">${ico('buscar')}<span>Buscar</span><kbd>⌘K</kbd></button><button class="sino" data-sino aria-label="Avisar o Claude${q?`: ${q} pendentes`:''}" title="Avisar o Claude">${ico('sino')}${ct(q,'vivo')}</button></div>
@@ -938,6 +965,7 @@ document.addEventListener('click',async e=>{
   if(D.verrede){redeF=redeF===D.verrede?'':D.verrede;lembra();vai('redes');return}
   if(D.tela){if(D.tela==='pastas')pasta='';vai(D.tela)}
   else if('fecha'in D)fecha();
+  else if(D.move)move(D.ids.split(' '),D.move);
   else if('soajuste'in D)avisaClaude(b,true);
   else if('paraver'in D)$('#assistir').close();
   else if(D.toca)toca(D.toca,!!b.closest('.aj'));
@@ -947,7 +975,7 @@ document.addEventListener('click',async e=>{
   else if(D.midia1){midia1=D.midia1;pinta(true)}
   else if(D.abre)abre(D.abre);
   else if(D.fila){salvaCampos();sel=D.fila;const x=acha(sel);if(x)modo=ideia(x)?'ideia':'conteudo';if(!naFila().includes(x))tipo='';if(tela!=='aprovar')vai('aprovar');else{pinta();if(innerWidth<1320)$('#mesa').scrollIntoView({block:'start'})}}
-  else if('pasta'in D){if('soh'in D)redeF=D.soh;else if(D.pasta&&tela!=='pastas')redeF='';pasta=D.pasta;if(pasta==='aprovar'&&!('soh'in D)){modo='conteudo';vai('aprovar')}else if(pasta==='ajustes'&&!('soh'in D)){pasta='';vai('ajustes')}else{const m=tela!=='pastas';vai('pastas');if(!m)pinta(true)}}
+  else if('pasta'in D){if('soh'in D)redeF=D.soh;else if(D.pasta&&tela!=='pastas')redeF='';pasta=D.pasta;if(pasta==='aprovar'&&!('soh'in D)){modo='conteudo';vai('aprovar')}else if(['ajustes','programados','postados'].includes(pasta)&&!('soh'in D)){const p=pasta;pasta='';vai(p)}else{const m=tela!=='pastas';vai('pastas');if(!m)pinta(true)}}
   else if(D.modo){salvaCampos();modo=D.modo;sel='';pinta()}
   else if('t'in D){salvaCampos();tipo=D.t;sel='';lembra();pinta()}
   else if(D.gaveta){gaveta=D.gaveta;assunto='';pinta(true)}

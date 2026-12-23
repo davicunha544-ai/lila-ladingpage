@@ -74,9 +74,15 @@ Tela **Funil dos formatos**. O mapa liga cada formato ao resultado dos posts; o 
 
 Tela **Em ajuste**: tudo com `status: ajustar`, com o vídeo e a `nota` do Davi, separado pelo campo `avisado` (falta avisar ou já recebeu). Ao subir a versão corrigida, voltar para `status: aprovar`.
 
+## Programados e Postados
+
+**Programados**: `status: programado`, mais os aprovados com data que ainda faltam programar. **Postados**: `status: postado`, do mais novo para o mais antigo.
+
+Davi tira o conteúdo dos aprovados com **Programei** ou **Postei**. Isso só muda o painel, não mexe nas redes. O que ele move para postado ganha `postadoEm` (hora ISO) e pode voltar. Antes de programar, confira o `status`: `postado` já saiu.
+
 ## Aprovados por estilo
 
-Tela **Aprovados por estilo**: tudo que está `aprovado`, `programado` ou `postado`, separado por `formato`, com vídeos e imagens em abas. Os que estão em `ajustar` também aparecem, no fim da fileira, com a etiqueta "Em ajuste" e o que foi pedido. Mostra só a versão aprovada (`versao`). O player segue sozinho para o próximo do mesmo estilo. O mesmo vídeo com ficha separada para cada rede (título com "(TikTok)" no fim) aparece uma vez só.
+Tela **Aprovados por estilo**: tudo que está `aprovado`, separado por `formato`, com vídeos e imagens em abas. Os que estão em `ajustar` também aparecem, no fim da fileira, com a etiqueta "Em ajuste" e o que foi pedido. Mostra só a versão aprovada (`versao`). O player segue sozinho para o próximo do mesmo estilo. O mesmo vídeo com ficha separada para cada rede (título com "(TikTok)" no fim) aparece uma vez só.
 
 ## Ciclo
 
