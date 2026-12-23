@@ -70,6 +70,10 @@ Tela **Funil dos formatos**. O mapa liga cada formato ao resultado dos posts; o 
 - O formato fica **Em teste** até ter 3 posts medidos. Depois: maioria boa, **Fazer mais**; maioria ruim, **Parar**; no meio, **Mudar e testar de novo**. Um viral já basta para **Fazer mais**.
 - Todo conteúdo novo entra com `formato`. Referência de fora (`tipo: externo`) também, para servir de molde.
 
+## Em ajuste
+
+Tela **Em ajuste**: tudo com `status: ajustar`, com o vídeo e a `nota` do Davi, separado pelo campo `avisado` (falta avisar ou já recebeu). Ao subir a versão corrigida, voltar para `status: aprovar`.
+
 ## Aprovados por estilo
 
 Tela **Aprovados por estilo**: tudo que está `aprovado`, `programado` ou `postado`, separado por `formato`, com vídeos e imagens em abas. Os que estão em `ajustar` também aparecem, no fim da fileira, com a etiqueta "Em ajuste" e o que foi pedido. Mostra só a versão aprovada (`versao`). O player segue sozinho para o próximo do mesmo estilo. O mesmo vídeo com ficha separada para cada rede (título com "(TikTok)" no fim) aparece uma vez só.

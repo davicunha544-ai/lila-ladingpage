@@ -309,13 +309,16 @@ textarea{resize:vertical;min-height:90px;field-sizing:content;display:block}
 dialog{border:0;padding:0;color:inherit;background:var(--card);margin:12px 12px 12px auto;width:min(920px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;max-width:none;border-radius:28px;overflow:auto}
 dialog[open]{animation:ficha .45s var(--mola)}@keyframes ficha{from{transform:translateX(60px);opacity:0}}
 dialog::backdrop{background:#17050966}
+/* em ajuste: o vídeo, o que foi pedido e se o Claude já recebeu */
+.ajs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}.aj{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:start}
+.aj .it.v .c{aspect-ratio:9/16}.aj h3{font-size:17px;font-weight:800;line-height:1.25;margin:0}.aj .meta{margin:4px 0 0}.aj blockquote{margin:12px 0;padding:12px 14px;border-radius:16px;background:var(--orqbg);font-weight:700;line-height:1.35;overflow-wrap:anywhere}.aj blockquote small{display:block;font-size:13px;color:var(--soft);font-weight:700;margin-bottom:2px}
 /* aprovados por estilo: uma fileira por estilo e um player que segue no mesmo estilo */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.chips .bt{padding:0 15px}.chips .bt small{color:var(--soft);font-size:14px}
 .chips [aria-pressed=true]{background:var(--vinho);color:var(--novinho);border-color:transparent}.chips [aria-pressed=true] small{color:inherit}
 .trilho{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:6px}.trilho>*{scroll-snap-align:start}
 .trilho.tudo{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));overflow:visible}
-.est>header{flex-wrap:nowrap}.est>header .bt{flex:none}.est .it{background:var(--fundo)}.est .c{position:relative}.est .tag{position:absolute;left:10px;top:10px;border-radius:12px;padding:4px 10px;font-size:13px;font-weight:800;background:#c9a8fb;color:#3a0a1a}.est .t small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.est .it.v .c{aspect-ratio:9/16;position:relative}
-.est .it.v .c::after{content:"";position:absolute;left:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:#170509b3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 7l8 5-8 5z'/%3E%3C/svg%3E") center/28px}
+.est>header{flex-wrap:nowrap}.est>header .bt{flex:none}:is(.est,.aj) .it{background:var(--fundo)}:is(.est,.aj) .c{position:relative}.est .tag{position:absolute;left:10px;top:10px;border-radius:12px;padding:4px 10px;font-size:13px;font-weight:800;background:#c9a8fb;color:#3a0a1a}.est .t small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.est .it.v .c{aspect-ratio:9/16}
+:is(.est,.aj) .it.v .c::after{content:"";position:absolute;left:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:#170509b3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 7l8 5-8 5z'/%3E%3C/svg%3E") center/28px}
 #assistir{margin:0;width:100vw;height:100dvh;border-radius:0;background:#170509;color:#f7f1ea;overflow:hidden}
 #assistir[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;animation:none}
 #assistir>*{width:min(100%,720px);padding:12px 16px}#assistir .bt{background:#f7f1ea1f;color:inherit;border-color:transparent}#assistir .bt:disabled{opacity:.35}
@@ -371,10 +374,10 @@ dialog #det{padding:0 26px 28px}
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const ICO={estilos:'M4 6h16v12H4zM10 9.500v5l4.500-2.500z',funil:'M3 5h18l-7 8.500V19l-4 2v-7.500z',validar:'M5 4h14v16H5zM8.500 9l1.500 1.500L12.500 8M15 9.500h1.500M8.500 15l1.500 1.500 2.500-2.500M15 15.500h1.500',inicio:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',aprovar:'M4 12.5l5 5L20 6.5',pastas:'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',agenda:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5V7M16 3.5V7',redes:'M3 17l5-6 4 3.5L20 6M15 6h5v5',secretario:'M20 11.5a7.5 7.5 0 0 1-7.500 7.500H5l1.500-3A7.500 7.500 0 1 1 20 11.500z',menu:'M4 7h16M4 12h16M4 17h10',fechar:'M6 6l12 12M18 6L6 18',buscar:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',seta:'M12 19V5M6 11l6-6 6 6',emalta:'M12 3c1 4 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2.200-4.500.3 1.800 1 2.500 1.800 2.800C10.200 8.500 10.500 5.500 12 3z',lampada:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z',antes:'M15 5l-7 7 7 7',depois:'M9 5l7 7-7 7'};
+const ICO={ajustes:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',estilos:'M4 6h16v12H4zM10 9.500v5l4.500-2.500z',funil:'M3 5h18l-7 8.500V19l-4 2v-7.500z',validar:'M5 4h14v16H5zM8.500 9l1.500 1.500L12.500 8M15 9.500h1.500M8.500 15l1.500 1.500 2.500-2.500M15 15.500h1.500',inicio:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',aprovar:'M4 12.5l5 5L20 6.5',pastas:'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',agenda:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5V7M16 3.5V7',redes:'M3 17l5-6 4 3.5L20 6M15 6h5v5',secretario:'M20 11.5a7.5 7.5 0 0 1-7.500 7.500H5l1.500-3A7.500 7.500 0 1 1 20 11.500z',menu:'M4 7h16M4 12h16M4 17h10',fechar:'M6 6l12 12M18 6L6 18',buscar:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',seta:'M12 19V5M6 11l6-6 6 6',emalta:'M12 3c1 4 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2.200-4.500.3 1.800 1 2.500 1.800 2.800C10.200 8.500 10.500 5.500 12 3z',lampada:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z',antes:'M15 5l-7 7 7 7',depois:'M9 5l7 7-7 7'};
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
-const MENU=[['O dia a dia',[['inicio','Início'],['aprovar','Aprovar'],['agenda','Agenda'],['secretario','Secretário']]],['Conteúdo',[['emalta','Em alta'],['estilos','Aprovados por estilo'],['pastas','Pastas']]],['Resultado',[['funil','Funil dos formatos'],['validar','Validação'],['redes','Evolução das redes']]]];
-const TITULO={inicio:'',aprovar:'Aprovar',emalta:'Em alta',pastas:'Pastas',estilos:'Aprovados por estilo',agenda:'Agenda',redes:'Evolução das redes',validar:'Validação',funil:'Funil dos formatos',secretario:'Secretário'};
+const MENU=[['O dia a dia',[['inicio','Início'],['aprovar','Aprovar'],['ajustes','Em ajuste'],['agenda','Agenda'],['secretario','Secretário']]],['Conteúdo',[['emalta','Em alta'],['estilos','Aprovados por estilo'],['pastas','Pastas']]],['Resultado',[['funil','Funil dos formatos'],['validar','Validação'],['redes','Evolução das redes']]]];
+const TITULO={inicio:'',aprovar:'Aprovar',emalta:'Em alta',pastas:'Pastas',estilos:'Aprovados por estilo',ajustes:'Em ajuste',agenda:'Agenda',redes:'Evolução das redes',validar:'Validação',funil:'Funil dos formatos',secretario:'Secretário'};
 const REDES={instagram:'Instagram',tiktok:'TikTok'};
 const TIPOS={reel:'Reels',serie:'Série',carrossel:'Carrosséis',post:'Posts',ideia:'Ideias',externo:'De outras páginas'};
 const UM={reel:'Reel',serie:'Episódio',carrossel:'Carrossel',post:'Post',ideia:'Ideia',externo:'Referência de fora'};
@@ -670,9 +673,9 @@ function aprovou(){
 }
 const situacao=i=>i.status==='ajustar'?`Em ajuste${i.nota?.trim()?': '+i.nota.trim():''}`:({aprovado:'Aprovado',programado:'Programado',postado:'Postado'}[i.status])+(diaDe(i)?(i.status==='postado'?' em ':' para ')+fdia(diaDe(i)):'');
 function cartaz(e){const c=url(e.x.capa||e.x.fotos?.[0]);return`<button class="it ${e.video?'v':''}" data-toca="${esc(e.k)}"><span class="c">${c?`<img loading="lazy" src="${c}" alt="">`:''}${e.i.status==='ajustar'?'<b class="tag">Em ajuste</b>':''}</span><span class="t">${esc(e.t)}<small>${e.redes.map(r=>`<i class="pt ${r}" title="${REDES[r]}"></i>`).join('')} ${esc(situacao(e.i))}</small></span></button>`}
-function toca(k){
+function toca(k,aj){
   const l=aprovou(),e=l.find(x=>x.k===k);if(!e)return;
-  sequencia=l.filter(x=>x.f===e.f&&x.video===e.video);vez=sequencia.indexOf(e);
+  sequencia=l.filter(x=>aj?x.i.status==='ajustar':x.f===e.f&&x.video===e.video);vez=sequencia.indexOf(e);
   const d=$('#assistir');if(!d.open)d.showModal();passaVez(0);
 }
 function passaVez(n){
@@ -827,6 +830,11 @@ emalta(){
   return`<section class="busca ${minerando?'anda':''}"><div><h2>${minerando?'Procurando o que está em alta…':'O que está em alta agora'}</h2><p>${minerando?'Leva até uns dois minutos. Pode mudar de tela.':aviso1?esc(aviso1):ult?'Última busca: '+esc(quando(ult)):'Instagram e TikTok no Brasil, com link e prazo.'}</p></div><form data-minera><input id="tema" aria-label="Assunto para procurar" placeholder="Assunto, se quiser. Ex.: volta às aulas" autocomplete="off" maxlength="120"><button class="bt orq" ${minerando?'disabled':''}>Buscar</button></form></section>
   <div class="linha" style="margin-bottom:14px"><div class="seg">${[['nova','Novas'],['salva','Salvas'],['usada','Viraram ideia'],['passou','Passaram']].map(([k,n])=>`<button data-gaveta="${k}" aria-pressed="${k===gaveta}">${n} ${conta(k)}</button>`).join('')}</div>${segRede()}${ts.length>1?`<div class="seg">${[['','Tudo'],...ts.map(k=>[k,ASSUNTO[k]])].map(([k,n])=>`<button data-assunto="${k}" aria-pressed="${k===assunto}">${n}</button>`).join('')}</div>`:''}</div>
   ${l.length?`<div class="altas">${l.map(altaHtml).join('')}</div>`:`<div class="card">${vazio({nova:'Nada novo por aqui. Toque em Buscar para o Claude procurar o que está em alta.',salva:'Guarde uma tendência para decidir depois.',usada:'As tendências que você usar aparecem aqui.',passou:'Nenhuma tendência venceu ainda.'}[gaveta],gaveta==='nova'?'<button class="bt" data-pedir="Minera tendências do Instagram e do TikTok no Brasil e grava na coleção tendencias do painel, com link e validade">Pedir ao chat da Lila</button>':'')}</div>`}`},
+ajustes(){
+  const l=itens.filter(i=>i.status==='ajustar').sort((a,b)=>(b.decididoEm||'').localeCompare(a.decididoEm||'')),e=aprovou(),falta=l.filter(i=>!i.avisado),foi=l.filter(i=>i.avisado);
+  const um=i=>{const x=e.find(y=>y.i===i),c=capa(i);return`<article class="card aj">${x?`<button class="it ${x.video?'v':''}" data-toca="${esc(x.k)}" aria-label="${x.video?'Assistir':'Ver'}: ${esc(i.titulo)}"><span class="c">${c?`<img loading="lazy" src="${c}" alt="">`:''}</span></button>`:mini(i)}<div><h3>${esc(i.titulo)}</h3><p class="meta">${esc(formatoDe(i))}${i.decididoEm?` · pedido ${esc(quando(i.decididoEm))}`:''}</p><blockquote><small>Você pediu</small>${esc(i.nota?.trim()||'Nada escrito ainda.')}</blockquote><button class="bt" data-abre="${esc(i.id)}">${i.nota?.trim()?'Mudar ou aprovar':'Escrever o pedido'}</button></div></article>`};
+  if(!l.length)return`<div class="card">${vazio(!carregou?erro||'Carregando os conteúdos…':'Nada em ajuste. Quando você pedir uma mudança, ela aparece aqui.')}</div>`;
+  return(falta.length?`<div class="linha" style="margin-bottom:12px"><h2 style="flex:1 1 auto">Falta avisar o Claude (${falta.length})</h2><button class="bt orq" data-soajuste>Avisar só os ajustes</button></div><div class="ajs">${falta.map(um).join('')}</div>`:'')+(foi.length?`<h2 style="margin:${falta.length?'28px':'0'} 0 12px">O Claude já recebeu (${foi.length})</h2><div class="ajs">${foi.map(um).join('')}</div>`:'')},
 estilos(){
   const a=aprovou(),q={video:a.filter(e=>e.video).length,imagem:a.filter(e=>!e.video).length},l=a.filter(e=>e.video===(midia1==='video')),g={};
   for(const e of l)(g[e.f]??=[]).push(e);
@@ -887,7 +895,7 @@ function pintaPapo(){
 const pendentes=()=>itens.filter(i=>['aprovado','ajustar'].includes(i.status)&&!i.avisado),pedidosNovos=()=>msgs.filter(x=>x.pedido&&!x.avisado&&!x.feito);
 function pinta(entra){
   const n=daFila('conteudo').length+daFila('ideia').length,q=pendentes().length+pedidosNovos().length,b=$('#avisar');
-  const conta={aprovar:n,emalta:tend.filter(t=>naGaveta(t)==='nova').length},ct=(v,c='')=>v?`<b class="ct num ${c}">${v}</b>`:'';
+  const conta={aprovar:n,ajustes:itens.filter(i=>i.status==='ajustar').length,emalta:tend.filter(t=>naGaveta(t)==='nova').length},ct=(v,c='')=>v?`<b class="ct num ${c}">${v}</b>`:'';
   const ramo={pastas:()=>PASTAS.map(p=>`<button class="ln" data-pasta="${p[0]}" ${p[0]===pasta?'aria-current="true"':''}><span>${p[1]}</span>${ct(itens.filter(p[4]).length)}</button>`).join(''),redes:()=>Object.entries(REDES).map(([r,x])=>`<button class="ln" data-verrede="${r}" ${redeF===r?'aria-current="true"':''}><i class="pt ${r}"></i><span>${x}</span></button>`).join('')};
   const nav=`<div class="cab"><img src="midia/flor.png" alt=""><div><b>Lila</b><small>@lila.armario</small></div><button id="fechaLado" data-veu aria-label="Fechar o menu">${ico('fechar')}</button></div><button id="dobra" data-dobra aria-label="Abrir ou recolher o menu">${ico('antes')}</button>
   <div class="acao"><button data-busca title="Buscar">${ico('buscar')}<span>Buscar</span><kbd>⌘K</kbd></button><button class="sino" data-sino aria-label="Avisar o Claude${q?`: ${q} pendentes`:''}" title="Avisar o Claude">${ico('sino')}${ct(q,'vivo')}</button></div>
@@ -930,15 +938,16 @@ document.addEventListener('click',async e=>{
   if(D.verrede){redeF=redeF===D.verrede?'':D.verrede;lembra();vai('redes');return}
   if(D.tela){if(D.tela==='pastas')pasta='';vai(D.tela)}
   else if('fecha'in D)fecha();
+  else if('soajuste'in D)avisaClaude(b,true);
   else if('paraver'in D)$('#assistir').close();
-  else if(D.toca)toca(D.toca);
+  else if(D.toca)toca(D.toca,!!b.closest('.aj'));
   else if(D.pula)passaVez(+D.pula);
   else if('doque'in D){const id=sequencia[vez]?.i.id;$('#assistir').close();if(id)abre(id)}
   else if('estilo'in D){estilo=D.estilo;pinta(true)}
   else if(D.midia1){midia1=D.midia1;pinta(true)}
   else if(D.abre)abre(D.abre);
   else if(D.fila){salvaCampos();sel=D.fila;const x=acha(sel);if(x)modo=ideia(x)?'ideia':'conteudo';if(!naFila().includes(x))tipo='';if(tela!=='aprovar')vai('aprovar');else{pinta();if(innerWidth<1320)$('#mesa').scrollIntoView({block:'start'})}}
-  else if('pasta'in D){if('soh'in D)redeF=D.soh;else if(D.pasta&&tela!=='pastas')redeF='';pasta=D.pasta;if(pasta==='aprovar'&&!('soh'in D)){modo='conteudo';vai('aprovar')}else{const m=tela!=='pastas';vai('pastas');if(!m)pinta(true)}}
+  else if('pasta'in D){if('soh'in D)redeF=D.soh;else if(D.pasta&&tela!=='pastas')redeF='';pasta=D.pasta;if(pasta==='aprovar'&&!('soh'in D)){modo='conteudo';vai('aprovar')}else if(pasta==='ajustes'&&!('soh'in D)){pasta='';vai('ajustes')}else{const m=tela!=='pastas';vai('pastas');if(!m)pinta(true)}}
   else if(D.modo){salvaCampos();modo=D.modo;sel='';pinta()}
   else if('t'in D){salvaCampos();tipo=D.t;sel='';lembra();pinta()}
   else if(D.gaveta){gaveta=D.gaveta;assunto='';pinta(true)}
@@ -1008,7 +1017,7 @@ function marcaData(i,dt){
 }
 document.addEventListener('change',e=>{if(e.target.id!=='f-dia')return;const i=atual(),d=e.target.value;if(i&&d>=hoje()&&d<=soma(hoje(),730)){escolha[i.id]={dia:d,cal:true};pinta()}});
 function mudaDia(i,d){const v=i.data??'',h=v.slice(11,16),novo=`${d}T${h&&h!==doDia(v.slice(0,10))[0]?h:doDia(d)[0]}`;if(novo===v)return;grava(i,{data:novo,avisado:false}).then(ok=>ok&&avisa('Marcado para '+quando(novo)+'.',()=>{grava(i,{data:v});pinta()}));pinta()}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1),velho={ideias:'ideias',programacao:'aprovados',ajustes:'ajustes',referencias:'referencias',recusados:'recusados'}[h];if(velho){pasta=velho;vai('pastas')}else vai(h)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1),velho={ideias:'ideias',programacao:'aprovados',referencias:'referencias',recusados:'recusados'}[h];if(velho){pasta=velho;vai('pastas')}else vai(h)});
 let larg=innerWidth;new ResizeObserver(()=>{if(innerWidth!==larg){larg=innerWidth;desenhaGraf(false);desenhaRio()}}).observe(document.body);
 
 /* secretário */
@@ -1042,15 +1051,16 @@ async function pergunta(t){
   }catch(e){pensando='';avisa({not_granted:'Você precisa permitir que o painel fale com o Claude.',rate_limited:'Muitas perguntas seguidas. Espere um pouco.'}[e?.code]||'O secretário não respondeu. Tente de novo.')}
   finally{ocupado=false;pensando='';pinta()}
 }
-async function avisaClaude(b){
-  const p=pendentes(),ps=pedidosNovos(),falaChat='Se preferir, escreva no chat da Lila: "leia o painel e faça o que está pendente".';
+async function avisaClaude(b,soAjuste){
+  const p=pendentes().filter(i=>!soAjuste||i.status==='ajustar'),ps=soAjuste?[]:pedidosNovos(),falaChat='Se preferir, escreva no chat da Lila: "leia o painel e faça o que está pendente".';
   b.disabled=true;salvaCampos();await fila;
   try{
     if(exemplo){avisa('Na versão de exemplo o aviso não é enviado.');return}
     if(!com||await com.canSendToClaude()!=='available'){avisa('Ficou guardado, mas não consegui chamar o Claude daqui. '+falaChat);return}
     const q=f=>p.filter(f).map(i=>i.titulo.slice(0,60)+(i.versao?` [${i.versao}]`:'')+` (${i.id})`).join('; ')||'nenhum';
     let t=ps.length?`Pedidos novos do secretário (coleção secretario): ${ps.map(x=>`${x.texto.slice(0,300)} (${x.id})`).join('; ')}. Responda gravando em secretario com de: "claude" e marque o pedido com feito: true. `:'';
-    if(p.length)t+=`Respondi no painel. Leia a coleção itens. Aprovados para programar: ${q(i=>i.status==='aprovado'&&!ideia(i))}. Ideias para produzir: ${q(i=>i.status==='aprovado'&&ideia(i))}. Para ajustar: ${q(i=>i.status==='ajustar')}.`;
+    if(p.length&&soAjuste)t=`Pedi ajustes no painel. Leia o campo nota na coleção itens, refaça e devolva para a fila: ${q(()=>true)}.`;
+    else if(p.length)t+=`Respondi no painel. Leia a coleção itens. Aprovados para programar: ${q(i=>i.status==='aprovado'&&!ideia(i))}. Ideias para produzir: ${q(i=>i.status==='aprovado'&&ideia(i))}. Para ajustar: ${q(i=>i.status==='ajustar')}.`;
     if(!t)return;
     await com.sendToClaude({anchor:await com.anchorFor($('#topo')),text:t.length>1300?t.slice(0,1300)+'… (lista completa no painel)':t});
     for(const i of p)await grava(i,{avisado:true});
@@ -1061,7 +1071,7 @@ async function avisaClaude(b){
 }
 
 /* início */
-{const h=location.hash.slice(1),velho={ideias:1,programacao:1,ajustes:1,referencias:1,recusados:1}[h];if(velho){tela='pastas';pasta=h==='programacao'?'aprovados':h}else if(V[h])tela=h}
+{const h=location.hash.slice(1),velho={ideias:1,programacao:1,referencias:1,recusados:1}[h];if(velho){tela='pastas';pasta=h==='programacao'?'aprovados':h}else if(V[h])tela=h}
 try{document.body.classList.toggle('curta',!!localStorage.curta||innerWidth<1100)}catch{}
 pinta(true);
 function escuta(){
