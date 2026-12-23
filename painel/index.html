@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Painel da Lila</title>
-<meta name="claude:search" content="Central das redes sociais da Lila, para Instagram e TikTok. Mostra a evolução de cada rede em gráficos, o mapa da operação da ideia ao post, a fila de aprovação com versões A e B, uma área de tendências em alta, um funil dos formatos com o que viralizou e o que flopou, pastas de conteúdo, agenda do mês e um secretário para tirar dúvidas e fazer pedidos ao Claude. Visual linho, vinho e orquídea. Também: calendário editorial, dashboard de redes sociais, aprovação de conteúdo.">
+<meta name="claude:search" content="Central das redes sociais da Lila, para Instagram e TikTok. Mostra a evolução de cada rede em gráficos, o mapa da operação da ideia ao post, a fila de aprovação com versões A e B, uma área de tendências em alta, um funil dos formatos com o que viralizou e o que flopou, uma área para assistir os aprovados de cada estilo, pastas de conteúdo, agenda do mês e um secretário para tirar dúvidas e fazer pedidos ao Claude. Visual linho, vinho e orquídea. Também: calendário editorial, dashboard de redes sociais, aprovação de conteúdo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="midia/flor.png">
@@ -309,6 +309,20 @@ textarea{resize:vertical;min-height:90px;field-sizing:content;display:block}
 dialog{border:0;padding:0;color:inherit;background:var(--card);margin:12px 12px 12px auto;width:min(920px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;max-width:none;border-radius:28px;overflow:auto}
 dialog[open]{animation:ficha .45s var(--mola)}@keyframes ficha{from{transform:translateX(60px);opacity:0}}
 dialog::backdrop{background:#17050966}
+/* aprovados por estilo: uma fileira por estilo e um player que segue no mesmo estilo */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.chips .bt{padding:0 15px}.chips .bt small{color:var(--soft);font-size:14px}
+.chips [aria-pressed=true]{background:var(--vinho);color:var(--novinho);border-color:transparent}.chips [aria-pressed=true] small{color:inherit}
+.trilho{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:6px}.trilho>*{scroll-snap-align:start}
+.trilho.tudo{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));overflow:visible}
+.est>header{flex-wrap:nowrap}.est>header .bt{flex:none}.est .it{background:var(--fundo)}.est .it.v .c{aspect-ratio:9/16;position:relative}
+.est .it.v .c::after{content:"";position:absolute;left:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:#170509b3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 7l8 5-8 5z'/%3E%3C/svg%3E") center/28px}
+#assistir{margin:0;width:100vw;height:100dvh;border-radius:0;background:#170509;color:#f7f1ea;overflow:hidden}
+#assistir[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;animation:none}
+#assistir>*{width:min(100%,720px);padding:12px 16px}#assistir .bt{background:#f7f1ea1f;color:inherit;border-color:transparent}#assistir .bt:disabled{opacity:.35}
+#assistir header{display:flex;align-items:center;gap:12px}#assistir header p{flex:1;font-weight:800;line-height:1.25}#assistir small{display:block;font-size:14px;font-weight:600;color:#f7f1eabf}
+#tv{padding:0!important;min-height:0;position:relative;overflow:hidden;touch-action:pan-x pinch-zoom}#tv>*{position:absolute;inset:0;width:100%;height:100%}#tv video{object-fit:contain}
+#tv .fotos img{height:100%;aspect-ratio:auto;background:none}
+#assistir footer b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}#assistir footer .linha{margin-top:12px;flex-wrap:nowrap}#assistir footer .bt{flex:1 1 0;padding:0 10px}
 dialog>.bt{position:sticky;top:14px;margin:14px 14px 0 auto;display:flex;z-index:3;width:max-content}
 dialog #det{padding:0 26px 28px}
 #aviso{position:fixed;inset:auto 16px 20px;margin:0 auto;width:max-content;max-width:min(520px,calc(100vw - 32px));background:#3a0a1a;color:#fff;border:0;border-radius:20px;padding:10px 12px 10px 20px;gap:14px;align-items:center;font-weight:700;box-shadow:0 8px 30px #0005}
@@ -335,7 +349,8 @@ dialog #det{padding:0 26px 28px}
  .kpis{grid-template-columns:1fr 1fr}.graf{height:210px}
  #det{grid-template-columns:minmax(0,1fr)}#palco{max-width:380px;margin:auto}#palco:has(video:not(.deitado)){width:min(100%,32vh)}#palco:has(.frase){display:none}
  #pastas{grid-template-columns:1fr 1fr;gap:22px 12px}.pasta strong{font-size:24px}.pasta .frente{padding:10px 12px}
- .cartoes{grid-template-columns:1fr 1fr}
+ .cartoes,.trilho.tudo{grid-template-columns:1fr 1fr}.trilho{grid-auto-columns:42%}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}.chips .bt{flex:none}
  .mes{gap:3px}.dia{min-height:56px;padding:4px;border-radius:12px;align-items:center}.dia>button:first-child{align-self:center}.dia .ev{width:auto;padding:0;border:0;background:none}.dia .ev span:last-child{display:none}.dia .ev:nth-of-type(n+4){display:none}.mes>span{padding:0;text-align:center}
  .padrao{grid-template-columns:minmax(0,1fr);gap:4px}.padrao div{display:grid;grid-template-columns:76px 60px 1fr;align-items:center;padding:8px 12px}.padrao strong{font-size:19px;margin:0}
  .no{padding:4px 7px}.no b{font-size:13px}.no.d b{font-size:13.5px}.no small{font-size:12px}
@@ -350,15 +365,16 @@ dialog #det{padding:0 26px 28px}
 <aside id="lado" aria-label="Menu do painel"></aside>
 <div id="tudo"><div id="topo"><h1></h1><span id="exemplo" hidden>Dados de exemplo</span><button class="bt orq" id="avisar" hidden></button></div><main id="tela"></main></div>
 <dialog id="ficha" aria-label="Conteúdo"><button class="bt" data-fecha>Fechar</button><section></section></dialog>
+<dialog id="assistir" aria-label="Assistir aprovados"><header><p></p><button class="bt" data-paraver>Fechar</button></header><div id="tv"></div><footer><b></b><small></small><div class="linha"><button class="bt" data-pula="-1">Anterior</button><button class="bt" data-doque>Ver detalhes</button><button class="bt" data-pula="1">Próximo</button></div></footer></dialog>
 <dialog id="achar" aria-label="Buscar"><input id="achaq" type="search" placeholder="Buscar conteúdo ou tendência" aria-label="Buscar" autocomplete="off"><div class="lis"></div></dialog>
 <div id="aviso" role="status" popover="manual"><span></span><button class="bt orq">Desfazer</button></div>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const ICO={funil:'M3 5h18l-7 8.500V19l-4 2v-7.500z',validar:'M5 4h14v16H5zM8.500 9l1.500 1.500L12.500 8M15 9.500h1.500M8.500 15l1.500 1.500 2.500-2.500M15 15.500h1.500',inicio:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',aprovar:'M4 12.5l5 5L20 6.5',pastas:'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',agenda:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5V7M16 3.5V7',redes:'M3 17l5-6 4 3.5L20 6M15 6h5v5',secretario:'M20 11.5a7.5 7.5 0 0 1-7.500 7.500H5l1.500-3A7.500 7.500 0 1 1 20 11.500z',menu:'M4 7h16M4 12h16M4 17h10',fechar:'M6 6l12 12M18 6L6 18',buscar:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',seta:'M12 19V5M6 11l6-6 6 6',emalta:'M12 3c1 4 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2.200-4.500.3 1.800 1 2.500 1.800 2.800C10.200 8.500 10.500 5.500 12 3z',lampada:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z',antes:'M15 5l-7 7 7 7',depois:'M9 5l7 7-7 7'};
+const ICO={estilos:'M4 6h16v12H4zM10 9.500v5l4.500-2.500z',funil:'M3 5h18l-7 8.500V19l-4 2v-7.500z',validar:'M5 4h14v16H5zM8.500 9l1.500 1.500L12.500 8M15 9.500h1.500M8.500 15l1.500 1.500 2.500-2.500M15 15.500h1.500',inicio:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',aprovar:'M4 12.5l5 5L20 6.5',pastas:'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',agenda:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 3.5V7M16 3.5V7',redes:'M3 17l5-6 4 3.5L20 6M15 6h5v5',secretario:'M20 11.5a7.5 7.5 0 0 1-7.500 7.500H5l1.500-3A7.500 7.500 0 1 1 20 11.500z',menu:'M4 7h16M4 12h16M4 17h10',fechar:'M6 6l12 12M18 6L6 18',buscar:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',seta:'M12 19V5M6 11l6-6 6 6',emalta:'M12 3c1 4 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2.200-4.500.3 1.800 1 2.500 1.800 2.800C10.200 8.500 10.500 5.500 12 3z',lampada:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z',antes:'M15 5l-7 7 7 7',depois:'M9 5l7 7-7 7'};
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
-const MENU=[['O dia a dia',[['inicio','Início'],['aprovar','Aprovar'],['agenda','Agenda'],['secretario','Secretário']]],['Conteúdo',[['emalta','Em alta'],['pastas','Pastas']]],['Resultado',[['funil','Funil dos formatos'],['validar','Validação'],['redes','Evolução das redes']]]];
-const TITULO={inicio:'',aprovar:'Aprovar',emalta:'Em alta',pastas:'Pastas',agenda:'Agenda',redes:'Evolução das redes',validar:'Validação',funil:'Funil dos formatos',secretario:'Secretário'};
+const MENU=[['O dia a dia',[['inicio','Início'],['aprovar','Aprovar'],['agenda','Agenda'],['secretario','Secretário']]],['Conteúdo',[['emalta','Em alta'],['estilos','Aprovados por estilo'],['pastas','Pastas']]],['Resultado',[['funil','Funil dos formatos'],['validar','Validação'],['redes','Evolução das redes']]]];
+const TITULO={inicio:'',aprovar:'Aprovar',emalta:'Em alta',pastas:'Pastas',estilos:'Aprovados por estilo',agenda:'Agenda',redes:'Evolução das redes',validar:'Validação',funil:'Funil dos formatos',secretario:'Secretário'};
 const REDES={instagram:'Instagram',tiktok:'TikTok'};
 const TIPOS={reel:'Reels',serie:'Série',carrossel:'Carrosséis',post:'Posts',ideia:'Ideias',externo:'De outras páginas'};
 const UM={reel:'Reel',serie:'Episódio',carrossel:'Carrossel',post:'Post',ideia:'Ideia',externo:'Referência de fora'};
@@ -635,6 +651,45 @@ function formatos(){
 
 /* funil dos formatos */
 const PADRAO={serie:'Série em anime',post:'Post estilo X',carrossel:'Carrossel com boneca'};
+/* aprovados por estilo */
+let estilo='',midia1='video',sequencia=[],vez=0;
+// Uma entrada por versão aprovada. O mesmo vídeo com ficha separada para cada rede aparece uma vez só.
+function aprovou(){
+  const g=new Map();
+  for(const i of itens){
+    if(ideia(i)||!['aprovado','programado','postado'].includes(i.status))continue;
+    const m=i.midias||[],l=i.versao==='A e B'?m:[m.find(y=>y.v===i.versao)||m[0]].filter(Boolean);
+    for(const x of l){
+      const f=formatoDe(i),t=String(i.titulo||'').replace(/ \(TikTok\)$/,''),video=!!url(x.video),k=[f,video?'v':'i',t,l.length>1?x.v:''].join('|').toLowerCase(),a=g.get(k);
+      if(a){a.redes=[...new Set([...a.redes,...redesDe(i)])];if(i.status==='postado'&&a.i.status!=='postado')Object.assign(a,{i,x})}
+      else g.set(k,{k,i,x,f,t:l.length>1?`${t} (versão ${x.v})`:t,video,redes:redesDe(i)});
+    }
+  }
+  return[...g.values()].sort((a,b)=>(diaDe(a.i)||'9').localeCompare(diaDe(b.i)||'9'));
+}
+const situacao=i=>({aprovado:'Aprovado',programado:'Programado',postado:'Postado'}[i.status])+(diaDe(i)?(i.status==='postado'?' em ':' para ')+fdia(diaDe(i)):'');
+function cartaz(e){const c=url(e.x.capa||e.x.fotos?.[0]);return`<button class="it ${e.video?'v':''}" data-toca="${esc(e.k)}"><span class="c">${c?`<img loading="lazy" src="${c}" alt="">`:''}</span><span class="t">${esc(e.t)}<small>${e.redes.map(r=>`<i class="pt ${r}" title="${REDES[r]}"></i>`).join('')} ${situacao(e.i)}</small></span></button>`}
+function toca(k){
+  const l=aprovou(),e=l.find(x=>x.k===k);if(!e)return;
+  sequencia=l.filter(x=>x.f===e.f&&x.video===e.video);vez=sequencia.indexOf(e);
+  const d=$('#assistir');if(!d.open)d.showModal();passaVez(0);
+}
+function passaVez(n){
+  const e=sequencia[vez+n];if(!e)return;vez+=n;
+  const d=$('#assistir'),tv=$('#tv');
+  d.querySelector('header p').innerHTML=`${esc(e.f)}<small>${vez+1} de ${sequencia.length}</small>`;
+  d.querySelector('footer b').textContent=e.t;d.querySelector('footer small').textContent=situacao(e.i)+' · '+e.redes.map(r=>REDES[r]).join(' e ');
+  d.querySelector('[data-pula="-1"]').disabled=!vez;d.querySelector('[data-pula="1"]').disabled=vez===sequencia.length-1;
+  if(!e.video){tv.innerHTML=`<div class="fotos" tabindex="0" aria-label="Imagens">${(e.x.fotos||[]).map((f,k)=>`<img src="${url(f)}" alt="Imagem ${k+1} de ${esc(e.t)}">`).join('')}</div>`;return}
+  // Reaproveita o mesmo player: o celular só deixa seguir com som no vídeo que a pessoa já tocou.
+  let v=tv.querySelector('video');
+  if(!v){tv.innerHTML='<video controls playsinline></video>';v=tv.firstChild;v.onended=()=>passaVez(1);v.onerror=()=>v.getAttribute('src')&&avisa('Este vídeo não abriu. Tente o próximo.')}
+  v.poster=url(e.x.capa);v.src=url(e.x.video);v.play().catch(()=>{});
+}
+$('#assistir').addEventListener('close',()=>{const v=$('#tv video');if(v){v.pause();v.removeAttribute('src');v.load()}$('#tv').innerHTML=''});
+$('#assistir').addEventListener('keydown',e=>{const n={ArrowRight:1,ArrowLeft:-1}[e.key];if(n&&!e.target.closest('.fotos')){e.preventDefault();passaVez(n)}},true);
+{let y=null;const tv=$('#tv');tv.addEventListener('touchstart',e=>{y=e.touches.length===1?e.touches[0].clientY:null},{passive:true});tv.addEventListener('touchend',e=>{if(y==null)return;const d=e.changedTouches[0].clientY-y;y=null;if(Math.abs(d)>70)passaVez(d<0?1:-1)},{passive:true})}
+
 const RES={viral:['Viralizou','viralizou','viralizaram'],bem:['Foi bem','foi bem','foram bem'],meio:['Na média','ficou na média','ficaram na média'],flop:['Flopou','flopou','floparam'],espera:['Esperando números','espera números','esperam números']};
 const formatoDe=i=>String(i.formato||'').trim()||PADRAO[i.tipo]||'Sem formato';
 const nomesFormato=()=>[...new Set([...Object.values(PADRAO),...itens.map(formatoDe)])].filter(n=>n!=='Sem formato').sort((a,b)=>a.localeCompare(b));
@@ -771,6 +826,13 @@ emalta(){
   return`<section class="busca ${minerando?'anda':''}"><div><h2>${minerando?'Procurando o que está em alta…':'O que está em alta agora'}</h2><p>${minerando?'Leva até uns dois minutos. Pode mudar de tela.':aviso1?esc(aviso1):ult?'Última busca: '+esc(quando(ult)):'Instagram e TikTok no Brasil, com link e prazo.'}</p></div><form data-minera><input id="tema" aria-label="Assunto para procurar" placeholder="Assunto, se quiser. Ex.: volta às aulas" autocomplete="off" maxlength="120"><button class="bt orq" ${minerando?'disabled':''}>Buscar</button></form></section>
   <div class="linha" style="margin-bottom:14px"><div class="seg">${[['nova','Novas'],['salva','Salvas'],['usada','Viraram ideia'],['passou','Passaram']].map(([k,n])=>`<button data-gaveta="${k}" aria-pressed="${k===gaveta}">${n} ${conta(k)}</button>`).join('')}</div>${segRede()}${ts.length>1?`<div class="seg">${[['','Tudo'],...ts.map(k=>[k,ASSUNTO[k]])].map(([k,n])=>`<button data-assunto="${k}" aria-pressed="${k===assunto}">${n}</button>`).join('')}</div>`:''}</div>
   ${l.length?`<div class="altas">${l.map(altaHtml).join('')}</div>`:`<div class="card">${vazio({nova:'Nada novo por aqui. Toque em Buscar para o Claude procurar o que está em alta.',salva:'Guarde uma tendência para decidir depois.',usada:'As tendências que você usar aparecem aqui.',passou:'Nenhuma tendência venceu ainda.'}[gaveta],gaveta==='nova'?'<button class="bt" data-pedir="Minera tendências do Instagram e do TikTok no Brasil e grava na coleção tendencias do painel, com link e validade">Pedir ao chat da Lila</button>':'')}</div>`}`},
+estilos(){
+  const a=aprovou(),q={video:a.filter(e=>e.video).length,imagem:a.filter(e=>!e.video).length},l=a.filter(e=>e.video===(midia1==='video')),g={};
+  for(const e of l)(g[e.f]??=[]).push(e);
+  const fs=Object.entries(g).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0])),um=g[estilo]?estilo:'',vis=um?[[um,g[um]]]:fs;
+  return`<div class="linha" style="margin-bottom:12px"><div class="seg">${[['video','Vídeos'],['imagem','Imagens']].map(([k,n])=>`<button data-midia1="${k}" aria-pressed="${k===midia1}">${n} ${q[k]}</button>`).join('')}</div></div>
+  ${fs.length>1?`<div class="chips">${[['','Todos os estilos',l.length],...fs.map(([f,x])=>[f,f,x.length])].map(([k,n,c])=>`<button class="bt" data-estilo="${esc(k)}" aria-pressed="${k===um}">${esc(n)} <small>${c}</small></button>`).join('')}</div>`:''}
+  ${fs.length?`<div class="grade">${vis.map(([f,x])=>`<section class="card est ${!um&&x.length<4?'g6':'g12'}"><header><h2>${esc(f)} (${x.length})</h2><button class="bt" data-toca="${esc(x[0].k)}">${midia1==='video'?x.length>1?'Assistir todos':'Assistir':x.length>1?'Ver todas':'Ver'}</button></header><div class="trilho ${um?'tudo':''}">${x.map(cartaz).join('')}</div></section>`).join('')}</div>`:`<div class="card">${vazio(!carregou?erro||'Carregando os conteúdos…':midia1==='video'?'Nenhum vídeo aprovado ainda.':'Nenhuma imagem aprovada ainda.')}</div>`}`},
 pastas(){
   const p=PASTAS.find(x=>x[0]===pasta);
   if(!p)return`<div id="pastas">${PASTAS.map(x=>pastaHtml(x,itens.filter(x[4]))).join('')}</div>`;
@@ -867,6 +929,12 @@ document.addEventListener('click',async e=>{
   if(D.verrede){redeF=redeF===D.verrede?'':D.verrede;lembra();vai('redes');return}
   if(D.tela){if(D.tela==='pastas')pasta='';vai(D.tela)}
   else if('fecha'in D)fecha();
+  else if('paraver'in D)$('#assistir').close();
+  else if(D.toca)toca(D.toca);
+  else if(D.pula)passaVez(+D.pula);
+  else if('doque'in D){const id=sequencia[vez]?.i.id;$('#assistir').close();if(id)abre(id)}
+  else if('estilo'in D){estilo=D.estilo;pinta(true)}
+  else if(D.midia1){midia1=D.midia1;pinta(true)}
   else if(D.abre)abre(D.abre);
   else if(D.fila){salvaCampos();sel=D.fila;const x=acha(sel);if(x)modo=ideia(x)?'ideia':'conteudo';if(!naFila().includes(x))tipo='';if(tela!=='aprovar')vai('aprovar');else{pinta();if(innerWidth<1320)$('#mesa').scrollIntoView({block:'start'})}}
   else if('pasta'in D){if('soh'in D)redeF=D.soh;else if(D.pasta&&tela!=='pastas')redeF='';pasta=D.pasta;if(pasta==='aprovar'&&!('soh'in D)){modo='conteudo';vai('aprovar')}else{const m=tela!=='pastas';vai('pastas');if(!m)pinta(true)}}

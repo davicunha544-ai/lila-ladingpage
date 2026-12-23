@@ -70,6 +70,10 @@ Tela **Funil dos formatos**. O mapa liga cada formato ao resultado dos posts; o 
 - O formato fica **Em teste** até ter 3 posts medidos. Depois: maioria boa, **Fazer mais**; maioria ruim, **Parar**; no meio, **Mudar e testar de novo**. Um viral já basta para **Fazer mais**.
 - Todo conteúdo novo entra com `formato`. Referência de fora (`tipo: externo`) também, para servir de molde.
 
+## Aprovados por estilo
+
+Tela **Aprovados por estilo**: tudo que está `aprovado`, `programado` ou `postado`, separado por `formato`, com vídeos e imagens em abas. Mostra só a versão aprovada (`versao`). O player segue sozinho para o próximo do mesmo estilo. O mesmo vídeo com ficha separada para cada rede (título com "(TikTok)" no fim) aparece uma vez só.
+
 ## Ciclo
 
 1. Claude sobe a mídia como asset do artefato e cria o documento com `status: aprovar`.
