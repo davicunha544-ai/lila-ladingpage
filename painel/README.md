@@ -4,7 +4,7 @@ Central das redes sociais da Lila: evolução, quadro da operação, tendências
 
 - `index.html` é a página inteira. Ela é publicada como artefato privado no projeto "Lila app" do Claude Code, não no GitHub Pages (o deploy deste repositório só copia o `index.html` da raiz e os PNGs).
 - `exemplo.js` e `midia/exemplo-*` são dados inventados. Entram só quando a página abre fora do Claude e ainda não existe senha no Vercel (ou no arquivo local) e nunca gravam nada.
-- `api/` é o servidor do Vercel: login, dados e vídeos privados. Ver **Vercel**.
+- `api/` é o servidor do Vercel: login, dados e vídeos privados. `ferramentas/` é como o Claude grava lá. Ver **Vercel**.
 - Este repositório é **público**: não coloque aqui vídeos, artes, legendas ou ideias que ainda não saíram. Eles ficam no banco e nos arquivos do artefato.
 
 ## Telas
@@ -144,8 +144,26 @@ A senha é criada pelo Davi no Vercel, nunca no código nem no chat.
 | `api/_porta.js` | confere a senha e a sessão |
 | `api/entrar.js` | entrar e sair; cinco erros param por 15 minutos em cada máquina do servidor |
 | `api/dados.js` | lê tudo e grava um documento por vez em `painel.json`. Não existe apagar |
-| `api/midia.js` | vídeos e artes por um endereço que vence em uma hora |
+| `api/midia.js` | artes direto, vídeos por um endereço que vence em uma hora; só com a sessão |
 
-`painel.json` é `{itens, metricas, tendencias, secretario}`, cada um `{id: documento}`, com os mesmos campos do artefato. Ele e os arquivos `midia/...` e `_blob/...` ficam num armazenamento **privado** do Vercel (Blob), ligado ao projeto.
+`painel.json` é `{itens, metricas, tendencias, secretario}`, cada um `{id: documento}`, com os mesmos campos do artefato. Ele e os arquivos `midia/...` e `_blob/...` ficam num armazenamento **privado** do Vercel (Blob `lila-painel-privado`, em São Paulo), ligado ao projeto.
 
-Falta: criar o armazenamento, levar os dados do artefato e combinar qual dos dois é o principal. Enquanto isso, o painel de verdade é o artefato. Lá, **Avisar o Claude** manda o recado; no Vercel, copia o recado para colar no chat.
+O plano grátis (1 GB guardado e 10 GB de tráfego por mês) é da conta inteira, dividido com outros projetos. Se passar, tudo trava por 30 dias. Por isso os vídeos vão em versão leve (720 de largura), as imagens ficam guardadas no aparelho e a ferramenta para em 600 MB. Os originais para postar continuam onde o campo `arquivo` diz.
+
+### O Claude atualiza por aqui
+
+`ferramentas/painel.mjs` usa o login do Vercel do computador do Davi. Nenhuma chave fica em arquivo.
+
+```
+node ferramentas/painel.mjs ler itens/ID              # ou só: ler, ler itens
+node ferramentas/painel.mjs gravar mudancas.json      # [{"caminho":"itens/ID","dados":{...},"novo":true}]
+node ferramentas/painel.mjs subir video.mp4 nome.mp4  # mostra o caminho para usar em "midias"
+node ferramentas/painel.mjs trazer itens=a.txt        # traz o que mudou no artefato (saída do db_list com as_file)
+node ferramentas/painel.mjs conferir                  # espaço usado e mídias que faltam
+```
+
+- `gravar` só troca os campos enviados e não apaga nada. Antes da primeira mudança do dia, guarda uma cópia em `copias/`.
+- `trazer` compara com a última vez. Se os dois lados mudaram o mesmo campo, fica o do Vercel e o campo aparece em `conflitos`.
+- O caminho é um só: do artefato para o Vercel. O que o Davi decide no Vercel não volta para o artefato, então leia as decisões dele com `ler`.
+
+No artefato, **Avisar o Claude** manda o recado; no Vercel, copia o recado para colar no chat.

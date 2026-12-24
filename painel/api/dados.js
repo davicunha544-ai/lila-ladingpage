@@ -4,10 +4,13 @@ import { barra, daqui, diz } from './_porta.js';
 
 const ARQUIVO = 'painel.json', COLECOES = ['itens', 'metricas', 'tendencias', 'secretario'];
 
+// O arquivo vem comprimido e a marca de versão ganha um W/ na frente. A gravação só aceita sem ele.
+const marca = e => e.replace(/^W\//, '');
+
 async function le(se) {
   const r = await get(ARQUIVO, { access: 'private', useCache: false, ...(se ? { ifNoneMatch: se } : {}) });
   if (!r) return null;
-  return { etag: r.blob.etag, dados: r.statusCode === 304 ? null : await new Response(r.stream).json() };
+  return { etag: marca(r.blob.etag) || se, dados: r.statusCode === 304 ? null : await new Response(r.stream).json() };
 }
 const falhou = e => { console.error(e); return diz(502, { motivo: 'armazenamento' }); };
 
