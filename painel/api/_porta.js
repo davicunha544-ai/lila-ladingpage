@@ -32,4 +32,4 @@ export const daqui = req => req.headers.get('origin') === new URL(req.url).origi
 
 export const diz = (status, corpo, extra = {}) => new Response(corpo === null ? null : JSON.stringify(corpo), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', ...extra } });
 // Devolve a resposta de recusa, ou nada quando pode passar.
-export const barra = req => !pronta() ? diz(503, { motivo: 'sem-senha' }) : !dentro(req) ? diz(401, { motivo: 'entrar' }) : null;
+export const barra = req => !pronta() ? diz(503, { motivo: 'sem-senha', curta: !!process.env.PAINEL_SENHA }) : !dentro(req) ? diz(401, { motivo: 'entrar' }) : null;
