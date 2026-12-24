@@ -72,7 +72,7 @@ Coleção `secretario`, um documento por mensagem:
 
 Um conteúdo por dia, no horário de Recife: segunda 19h Reel, terça 19h post estilo X, quarta 20h Reel, quinta 18h episódio da série, sexta 20h Reel, sábado 20h post estilo X, domingo 20h carrossel. Fica na constante `GRADE` do `index.html`.
 
-Aprovar sem data marca o próximo dia livre do formato. Se `ate` vence antes, vale qualquer dia livre até o prazo. Se ele escolheu só o dia, vale o melhor horário livre daquele dia.
+Aprovar sem escolher o dia deixa o conteúdo **sem data** (`data` vazia): ele espera na lista "Sem dia marcado" da Agenda e o Claude **não programa** até o Davi marcar. Se ele escolheu só o dia, vale o melhor horário livre daquele dia. A opção **Sugerido** é o próximo dia livre do formato; se `ate` vence antes, qualquer dia livre até o prazo.
 
 Em **Quando postar**, ele escolhe o dia (hoje, próximo dia útil, fim de semana, sugerido ou no calendário) e vê os horários de pico livres. Livre é daqui a 3 horas ou mais e a 2 horas ou mais de outro conteúdo com data. Os horários ficam em `PICOS` e são os gerais do Brasil, não medidos na conta da Lila. Os feriados ficam em `FERIADO`.
 
@@ -105,7 +105,7 @@ Aba **Por estilo**: tudo que está `aprovado`, separado por `formato`, com víde
 
 1. Claude sobe a mídia como asset do artefato e cria o documento com `status: aprovar`.
 2. Davi aprova, pede ajuste ou recusa, e toca em **Avisar o Claude**.
-3. Claude programa os `aprovado` e muda para `programado`; produz as ideias aprovadas; refaz os `ajustar` e devolve para `aprovar`.
+3. Claude programa os `aprovado` que têm `data` e muda para `programado`; produz as ideias aprovadas; refaz os `ajustar` e devolve para `aprovar`.
 4. Depois de postar: `postado`, `link` e `numeros`. O que foi bem recebe `ref: true`.
 
 Coleção `tendencias`, um documento por tendência (tela **Em alta**):

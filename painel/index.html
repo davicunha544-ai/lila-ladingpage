@@ -359,20 +359,23 @@ function diasRapidos(i){
   return s&&!l.some(x=>x[1]===s)?[['Sugerido',s],...l]:l;
 }
 const diaAberto=i=>escolha[i.id]?.dia||(i.data&&new Date(i.data)>Date.now()?i.data.slice(0,10):livres(i,1)[0].slice(0,10));
-// Aprovar sem tocar num horário: vale o melhor horário livre do dia escolhido ou, sem dia, a programação padrão.
-const semHora=i=>(escolha[i.id]?.dia&&melhor(i,escolha[i.id].dia))||livres(i,1)[0];
+const vem=d=>!!d&&new Date(d)>Date.now();
+// Aprovar sem escolher dia fica sem data. Se ele só tocou no dia, vale o melhor horário livre daquele dia.
+const semDataAinda=i=>!escolha[i.id]?.dia&&!vem(i.data);
+const semHora=i=>{const d=escolha[i.id]?.dia,x=d&&(melhor(i,d)||`${d}T${doDia(d)[0]}`);return vem(x)?x:''};
 function pintaMarca(d,i){
   const cx=d.querySelector('#marca');if(!cx)return;
-  const dia=diaAberto(i),l=diasRapidos(i),cal=!!escolha[i.id]?.cal||!l.some(x=>x[1]===dia),v=vagas(i,dia),dt=i.data?.slice(0,10)===dia?i.data:'',n=nossos(i,dia),dsem=x=>fdia(x,{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','');
+  const sem=semDataAinda(i),dia=diaAberto(i),l=diasRapidos(i),cal=!sem&&(!!escolha[i.id]?.cal||!l.some(x=>x[1]===dia)),v=vagas(i,dia),dt=i.data?.slice(0,10)===dia?i.data:'',n=nossos(i,dia),dsem=x=>fdia(x,{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','');
   const poe=(s,h)=>{const e=cx.querySelector(s);if(e.dataset.k===h)return;const f=e.contains(document.activeElement)&&[...e.querySelectorAll('button')].indexOf(document.activeElement);e.innerHTML=h;e.dataset.k=h;if(f!==false&&f>=0)e.querySelectorAll('button')[f]?.focus()};
-  poe('#m-dias',l.map(([n,x])=>`<button data-dia1="${x}" aria-pressed="${!cal&&x===dia}"><b>${n}</b><small>${dsem(x)}</small></button>`).join('')+`<button data-cal aria-pressed="${cal}"><b>Escolher data</b><small>${cal?dsem(dia):'no calendário'}</small></button>`);
+  poe('#m-dias',`<button data-semdata aria-pressed="${sem}"><b>Sem data</b><small>decido depois</small></button>`+l.map(([n,x])=>`<button data-dia1="${x}" aria-pressed="${!sem&&!cal&&x===dia}"><b>${n}</b><small>${dsem(x)}</small></button>`).join('')+`<button data-cal aria-pressed="${cal}"><b>Escolher data</b><small>${cal?dsem(dia):'no calendário'}</small></button>`);
   const c=cx.querySelector('#m-cal'),e=cx.querySelector('#f-dia');c.hidden=!cal;if(e!==document.activeElement)e.value=dia;
+  const so=i.ate?`<p class="meta alerta">Este conteúdo só vale até ${fdia(i.ate)}.</p>`:'';cx.querySelector('#m-fim').hidden=sem;
+  if(sem){poe('#m-horas',`<p class="meta">${i.status==='aprovado'?'Ele espera em Agenda, na lista “Sem dia marcado”.':'Você aprova agora e escolhe o dia quando quiser. Ele fica em Agenda, na lista “Sem dia marcado”.'}</p>${so}`);return}
   const hs=dt&&!v.includes(dt)?[...v,dt].sort():v;
   poe('#m-horas',`<span class="rot">Horários de pico livres, ${esc(fdia(dia,{weekday:'long',day:'2-digit',month:'2-digit'}))}</span>${hs.length?`<div class="lista">${hs.map(x=>`<button class="hora num" data-vaga="${esc(x)}" aria-pressed="${x===dt}"><b>${esc(hcurta(x.slice(11,16)))}</b><small>${x===dt?'escolhido':x.slice(11)===doDia(dia)[0]?'sugerido':'livre'}</small></button>`).join('')}</div>`:'<p class="meta">Nenhum horário de pico livre neste dia. Escolha outro dia ou outro horário.</p>'}
-  ${n.length?`<p class="meta">Já marcado neste dia: ${n.map(x=>`${hcurta(x.data.slice(11,16))}, ${esc(x.titulo)}`).join('; ')}.</p>`:''}${i.ate&&dia>i.ate?`<p class="meta alerta">Este conteúdo só vale até ${fdia(i.ate)}.</p>`:''}<p class="meta" id="vaiem">${esc(vaiEm(i))}</p>`);
-  cx.querySelector('[data-semdata]').hidden=!i.data;
+  ${n.length?`<p class="meta">Já marcado neste dia: ${n.map(x=>`${hcurta(x.data.slice(11,16))}, ${esc(x.titulo)}`).join('; ')}.</p>`:''}${dia>i.ate?so:''}<p class="meta" id="vaiem">${esc(vaiEm(i))}</p>`);
 }
-const vaiEm=(i,d=i.data)=>d&&new Date(d)>Date.now()?`Data escolhida: ${quando(d)}.`:`Se você aprovar sem escolher, fica para ${quando(semHora(i))}.`;
+const vaiEm=(i,d=i.data)=>d&&new Date(d)>Date.now()?`Data escolhida: ${quando(d)}.`:i.status==='aprovado'||!semHora(i)?'Toque num horário para marcar.':`Se você aprovar agora, fica para ${quando(semHora(i))}.`;
 const naRede=i=>!redeF||redesDe(i).includes(redeF);
 const url=u=>/^(midia\/|\/_blob\/)[\w.\/-]+$/.test(u||'')?u:'',link=u=>/^https:\/\//.test(u||'')?u:'';
 const capa=i=>url(i.midias?.[0]?.capa||i.midias?.[0]?.fotos?.[0]);
@@ -399,12 +402,12 @@ function grava(i,campos){
 }
 function decide(i,status,extra={}){
   const campos={status,decididoEm:agora(),avisado:false,...campoTexto(i),...extra},dt=campos.data??i.data;
-  // Aprovado sem data (ou com data que já passou) entra no próximo dia livre da programação padrão.
-  if(status==='aprovado'&&!ideia(i)&&!(dt&&new Date(dt)>Date.now()))campos.data=semHora(i);
+  // Sem dia escolhido, fica sem data: ele marca depois. Data que já passou sai.
+  if(status==='aprovado'&&!ideia(i)&&!vem(dt)&&(dt||semHora(i)))campos.data=semHora(i);
   const volta={data:i.data??null,status:i.status,decididoEm:i.decididoEm??null,avisado:i.avisado??null,versao:i.versao??null};
   if(tela==='aprovar'){const l=naFila(),n=l.indexOf(i),p=l[n+1]||l[n-1];sel=p?.id||''}
   grava(i,campos).then(ok=>{if(!ok){sel=i.id;pinta();return}
-    avisa({aprovado:ideia(i)?'Ideia aprovada. O Claude produz.':`Aprovado para ${quando(i.data)}.`,ajustar:'Foi para Em ajuste.',recusado:'Recusado.',aprovar:'Voltou para a fila.'}[status],()=>{sel=i.id;grava(i,volta);pinta()})});
+    avisa({aprovado:ideia(i)?'Ideia aprovada. O Claude produz.':vem(i.data)?`Aprovado para ${quando(i.data)}.`:'Aprovado, sem data.',ajustar:'Foi para Em ajuste.',recusado:'Recusado.',aprovar:'Voltou para a fila.'}[status],()=>{sel=i.id;grava(i,volta);pinta()})});
   if(aberta)fecha(false);
   pinta();
 }
@@ -439,7 +442,7 @@ function detalhe(i){
   ${b?`<div class="acoes">${b}</div>`:''}
   <div class="props">
   ${fora?'':linha('ajustes',i.status==='ajustar'?'O que mudar':'Comentário',texto('nota','Ex.: troca a frase, corta o começo','Seu comentário')+(['aprovar','ajustar','aprovado'].includes(i.status)?`<div class="sugs">${['Trocar a frase','Cortar o começo','Trocar a música','Texto mais curto','Trocar a cena'].map(s=>`<button data-sug>${s}</button>`).join('')}</div>`:''))}
-  ${fora||ide||fixo?'':linha('agenda','Quando postar',`<div id="marca"><div id="m-dias"></div><div id="m-cal" hidden><label for="f-dia">Dia</label><input class="campo lim" id="f-dia" type="date" min="${hoje()}"></div><div id="m-horas"></div><div class="lin" id="m-fim"><button class="btn sm" data-outro aria-expanded="false">Outro horário</button><span class="lin" id="m-outro" hidden><input class="campo lim" id="f-hora" type="time" aria-label="Outro horário"><button class="btn sm" data-marca>Marcar</button></span><button class="btn sm" data-semdata hidden>Tirar a data</button></div></div>`)}
+  ${fora||ide||fixo?'':linha('agenda','Quando postar',`<div id="marca"><div id="m-dias"></div><div id="m-cal" hidden><label for="f-dia">Dia</label><input class="campo lim" id="f-dia" type="date" min="${hoje()}"></div><div id="m-horas"></div><div class="lin" id="m-fim"><button class="btn sm" data-outro aria-expanded="false">Outro horário</button><span class="lin" id="m-outro" hidden><input class="campo lim" id="f-hora" type="time" aria-label="Outro horário"><button class="btn sm" data-marca>Marcar</button></span></div></div>`)}
   ${i.postadoEm&&i.status==='postado'?linha('agenda','Quando saiu',`<input class="campo lim" id="f-saiu" type="datetime-local" aria-label="Quando saiu" data-c="data" data-de="${id}" max="${agoraLocal()}" value="${esc(i.data)}">`):''}
   ${fora||i.status==='postado'?'':linha('texto','Legenda',texto('legenda','Texto e hashtags','Legenda e hashtags')+(i.legenda&&!ide?'<div class="sugs"><button data-copia>Copiar legenda</button></div>':''))}
   ${fora?'':linha('onde',i.status==='postado'?'Onde saiu':'Onde postar',`<div class="lin">${Object.entries(REDES).map(([r,n])=>`<button class="rede" data-rede="${r}" aria-pressed="${redesDe(i).includes(r)}" ${fixo&&!(i.postadoEm&&i.status==='postado')?'disabled':''}>${logo(r)}${n}</button>`).join('')}</div>`)}
@@ -999,7 +1002,7 @@ document.addEventListener('click',async e=>{
   else if('cal'in D){escolha[i.id]={dia:diaAberto(i),cal:true};pinta();const f=$('#f-dia');f.focus();try{f.showPicker()}catch{}}
   else if('outro'in D){const o=$('#m-outro');o.hidden=!o.hidden;b.setAttribute('aria-expanded',!o.hidden);if(!o.hidden)$('#f-hora').focus()}
   else if('marca'in D){const h=$('#f-hora').value,dt=`${diaAberto(i)}T${h}`;if(!h){avisa('Escolha um horário.');return}if(new Date(dt)<=Date.now()){avisa('Esse horário já passou.');return}$('#m-outro').hidden=true;$('[data-outro]').setAttribute('aria-expanded',false);marcaData(i,dt)}
-  else if('semdata'in D)marcaData(i,'');
+  else if('semdata'in D){delete escolha[i.id];if(i.data)marcaData(i,'');else pinta()}
   else if(D.rede){const r=redesDe(i),x=r.includes(D.rede)?r.filter(y=>y!==D.rede):[...r,D.rede];if(!x.length){avisa('Escolha pelo menos uma rede.');return}grava(i,{...campoTexto(i),redes:x,avisado:false});pinta()}
   else if('ref'in D){grava(i,{...campoTexto(i),ref:!i.ref,refPor:'Davi'});pinta();avisa(i.ref?'Entrou nas Referências.':'Saiu das Referências.')}
   else if('copia'in D){try{await navigator.clipboard.writeText($('#f-legenda')?.value??i.legenda);avisa('Legenda copiada.')}catch{avisa('O navegador não deixou copiar. Selecione o texto da legenda.')}}
@@ -1081,7 +1084,7 @@ async function avisaClaude(b,soAjuste){
     const q=f=>p.filter(f).map(i=>i.titulo.slice(0,60)+(i.versao?` [${i.versao}]`:'')+` (${i.id})`).join('; ')||'nenhum';
     let t=ps.length?`Pedidos novos (coleção secretario): ${ps.map(x=>`${x.texto.slice(0,300)} (${x.id})`).join('; ')}. Responda gravando em secretario com de: "claude" e marque o pedido com feito: true. `:'';
     if(p.length&&soAjuste)t=`Pedi ajustes no painel. Leia o campo nota na coleção itens, refaça e devolva para a fila: ${q(()=>true)}.`;
-    else if(p.length)t+=`Respondi no painel. Leia a coleção itens. Aprovados para programar: ${q(i=>i.status==='aprovado'&&!ideia(i))}. Ideias para produzir: ${q(i=>i.status==='aprovado'&&ideia(i))}. Para ajustar: ${q(i=>i.status==='ajustar')}.`;
+    else if(p.length)t+=`Respondi no painel. Leia a coleção itens. Aprovados para programar: ${q(i=>i.status==='aprovado'&&!ideia(i)&&vem(i.data))}. Aprovados sem data, não programe ainda: ${q(i=>i.status==='aprovado'&&!ideia(i)&&!vem(i.data))}. Ideias para produzir: ${q(i=>i.status==='aprovado'&&ideia(i))}. Para ajustar: ${q(i=>i.status==='ajustar')}.`;
     if(!t)return;
     if(nuvem){try{await navigator.clipboard.writeText('Painel da Lila (Vercel). '+t);avisa('Recado copiado. Cole no chat da Lila.')}catch{avisa('Ficou guardado. '+falaChat)}return}
     await com.sendToClaude({anchor:await com.anchorFor($('#main')),text:t.length>1300?t.slice(0,1300)+'… (lista completa no painel)':t});
