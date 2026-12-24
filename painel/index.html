@@ -773,7 +773,7 @@ const bloco=(l,n,s,f)=>l.length?`<div class="lote"><h2>${n}</h2><span class="n">
 const cheia=h=>`<div class="bx" style="display:flex;min-height:300px;flex:1">${h}</div>`;
 const V={
 inicio(){
-  const h=new Date().getHours(),q=pendentes().length+pedidosNovos().length,prox=proximo(),seg=segDe(hoje()),ds=Array.from({length:7},(_,k)=>soma(seg,k)),liv=ds.filter(d=>d>=hoje()&&!noDia(d).length),n=ds.flatMap(noDia).length,c=daFila('conteudo').length,s=semDia().length;ordem=ordem.filter(k=>W[k]);
+  const h=new Date().getHours(),q=pendentes().length+pedidosNovos().length,prox=proximo(),seg=segDe(hoje()),ds=Array.from({length:7},(_,k)=>soma(seg,k)),liv=ds.filter(d=>d>=hoje()&&!noDia(d).length),n=ds.flatMap(noDia).length,c=daFila('conteudo').length,s=semDia().length;ordem=[...new Set(ordem)].filter(k=>W[k]);
   return`<div class="casa"><div class="hero2"><div><div class="dte"><span class="lv"></span>${esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}${exemplo?'<span id="exemplo">Dados de exemplo</span>':''}</div><h1><span>${h<5||h>=18?'Boa noite':h<12?'Bom dia':'Boa tarde'}</span>, Davi</h1></div>
   <div class="hic"><button class="gb2" data-gaveta1 aria-label="Personalizar o início" title="Personalizar">${ico('ajusta')}</button><button class="gb2" data-busca aria-label="Buscar" title="Buscar">${ico('buscar')}</button><button class="gb2" data-sino aria-label="Avisar o Claude${q?`, ${q} para enviar`:''}" title="Avisar o Claude">${ico('sino')}${q?`<span class="dt">${q}</span>`:''}</button></div>
   <div class="hstrip">${carregou?`<button class="chip" data-tela="agenda"><b>${n}</b>${plural(n,'post','posts')} nesta semana</button>${c?`<button class="chip o" data-modo="conteudo"><b>${c}</b>${plural(c,'espera','esperam')} seu ok ${ico('vai')}</button>`:''}${liv.length?`<button class="chip o" data-semana="${liv[0]}">Sem post: ${liv.map(d=>d===hoje()?'hoje':fdia(d,{weekday:'long'}).replace('-feira','')).join(', ')} ${ico('vai')}</button>`:s?`<button class="chip" data-tela="agenda"><b>${s}</b>sem dia marcado</button>`:''}`:`<span class="chip">${esc(espera(''))}</span>`}${prox?`<button class="prox" data-abre="${esc(prox.id)}">${mini(prox)}<span><small>${esc(quando(prox.data))}</small><b>${esc(prox.titulo)}</b></span></button>`:''}</div></div>
@@ -914,8 +914,9 @@ function anda(sel,faz){const a=new Map($$(sel).map(e=>[e.dataset.w||e.dataset.ab
 const poeOrdem=o=>{ordem=o;lembra();anda('#grade .wg',()=>pinta());if(mexendo)pintaGav()};
 
 /* arrastar com o mouse: quadros do início e cartões do quadro. No toque, a tela rola normalmente. */
+// Enquanto um cartão ainda está pousando (levanta), outro arraste não começa: era isso que duplicava quadros.
 let S=null;
-document.addEventListener('pointerdown',e=>{const el=e.pointerType==='mouse'&&!e.button&&e.target.closest('#grade .wg,#kb .kc');if(!el||(el.matches('.wg')&&e.target.closest('button,a,input')))return;S={el,x:e.clientX,y:e.clientY,on:false}});
+document.addEventListener('pointerdown',e=>{const el=e.pointerType==='mouse'&&!e.button&&e.target.closest('#grade .wg,#kb .kc');if(!el||levanta||(el.matches('.wg')&&e.target.closest('button,a,input')))return;S={el,x:e.clientX,y:e.clientY,on:false}});
 addEventListener('pointermove',e=>{if(!S)return;const dx=e.clientX-S.x,dy=e.clientY-S.y,el=S.el;
   if(!S.on){if(Math.hypot(dx,dy)<6)return;if(!el.isConnected){S=null;return}S.on=levanta=true;const r=el.getBoundingClientRect(),g=el.cloneNode(true);g.classList.add('ghost');g.removeAttribute('data-abre');Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0});$('#app').append(g);S.g=g;S.de=el.closest('.col')?.dataset.col;el.classList.add('fora');document.body.style.cursor='grabbing'}
   S.g.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.max(-2,Math.min(2,dx/80))}deg) scale(1.02)`;S.g.style.display='none';const u=document.elementFromPoint(e.clientX,e.clientY);S.g.style.display='';
@@ -925,7 +926,7 @@ addEventListener('pointermove',e=>{if(!S)return;const dx=e.clientX-S.x,dy=e.clie
 });
 const largou=()=>{if(!S)return;const t=S;S=null;document.body.style.cursor='';if(!t.on)return;
   const r=t.el.getBoundingClientRect();Object.assign(t.g.style,{transition:'transform .3s,left .3s,top .3s'});t.g.style.setProperty('transition','transform .3s cubic-bezier(.2,1.2,.4,1),left .3s cubic-bezier(.2,1.2,.4,1),top .3s cubic-bezier(.2,1.2,.4,1)','important');t.g.style.left=r.left+'px';t.g.style.top=r.top+'px';t.g.style.transform='none';
-  setTimeout(()=>{t.g.remove();t.el.classList.remove('fora');$$('.col.over').forEach(x=>x.classList.remove('over'));levanta=false;ultimo='';if(t.el.matches('.wg')){ordem=$$('#grade .wg').map(w=>w.dataset.w);lembra();pinta()}else solta(acha(t.el.dataset.abre),t.de,t.el.closest('.col')?.dataset.col)},300);
+  setTimeout(()=>{t.g.remove();t.el.classList.remove('fora');$$('.col.over').forEach(x=>x.classList.remove('over'));levanta=false;ultimo='';if(t.el.matches('.wg')){ordem=[...new Set($$('#grade .wg').map(w=>w.dataset.w))];lembra();pinta()}else solta(acha(t.el.dataset.abre),t.de,t.el.closest('.col')?.dataset.col)},300);
   const blk=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',blk,{capture:true,once:true});setTimeout(()=>removeEventListener('click',blk,true),50)};
 addEventListener('pointerup',largou);addEventListener('pointercancel',largou);
 // Soltar em outra coluna vale o mesmo que tocar no botão daquela etapa.
