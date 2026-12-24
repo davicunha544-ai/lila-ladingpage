@@ -1,10 +1,27 @@
 # Painel da Lila
 
-Central das redes sociais da Lila: evolução, mapa da operação, tendências em alta, aprovação, pastas, agenda e secretário. O Claude sobe, o Davi aprova, o Claude programa.
+Central das redes sociais da Lila: evolução, quadro da operação, tendências em alta, aprovação e agenda. O Claude sobe, o Davi aprova, o Claude programa.
 
 - `index.html` é a página inteira. Ela é publicada como artefato privado no projeto "Lila app" do Claude Code, não no GitHub Pages (o deploy deste repositório só copia o `index.html` da raiz e os PNGs).
-- `exemplo.js` e `midia/exemplo-*` são dados inventados. Entram só quando a página abre fora do Claude (Vercel ou arquivo local) e nunca gravam nada.
+- `exemplo.js` e `midia/exemplo-*` são dados inventados. Entram só quando a página abre fora do Claude e ainda não existe senha no Vercel (ou no arquivo local) e nunca gravam nada.
+- `api/` é o servidor do Vercel: login, dados e vídeos privados. Ver **Vercel**.
 - Este repositório é **público**: não coloque aqui vídeos, artes, legendas ou ideias que ainda não saíram. Eles ficam no banco e nos arquivos do artefato.
+
+## Telas
+
+O desenho segue o protótipo do CLIVO: mesmas cores, mesmo menu lateral, mesmas peças. A flor da Lila fica só como logo.
+
+| Tela | O que tem |
+|---|---|
+| Início | quadros que o Davi liga, desliga e arrasta em **Personalizar**. Registro na constante `W`; ordem guardada no navegador (`localStorage.painel`) |
+| Aprovar | conteúdos e ideias na fila. Atalhos: A aprova, E pede ajuste, R recusa, setas trocam |
+| Em ajuste | os três passos de cada pedido e **Avisar só os ajustes** |
+| Agenda | semana ou mês; **+** num dia vazio escolhe um aprovado sem data |
+| Conteúdo | abas Quadro (arrastar muda a etapa, com as mesmas regras dos botões), Por estilo, Programados, Postados e Arquivo |
+| Em alta | tendências, com **Ver vídeos** (busca no TikTok) |
+| Resultados | abas Evolução, Formatos e Validação |
+
+A tela Secretário saiu. A coleção `secretario` continua, para os pedidos dos botões. Endereços antigos (`#pastas`, `#ideias`, `#secretario`...) abrem a tela nova certa.
 
 ## Dados
 
@@ -63,7 +80,7 @@ Isso só marca a data no painel; quem programa no Instagram é o Claude, depois 
 
 ## Funil dos formatos
 
-Tela **Funil dos formatos**. O mapa liga cada formato ao resultado dos posts; o funil diz o próximo passo.
+Tela **Resultados, Formatos**. O mapa liga cada formato ao resultado dos posts; o funil diz o próximo passo.
 
 - Cada post, em cada rede, recebe o veredito da tela **Validação** (`julga()`), 48 horas depois de sair: chegou em gente, prendeu, foi enviado.
 - **Viralizou**: 5x o normal e 5 mil views ou mais. **Foi bem**: passou em duas perguntas ou mais. **Na média**: em uma. **Flopou**: em nenhuma.
@@ -76,13 +93,13 @@ Tela **Em ajuste**: tudo com `status: ajustar`, com o vídeo e a `nota` do Davi,
 
 ## Programados e Postados
 
-**Programados**: `status: programado`, mais os aprovados com data que ainda faltam programar. **Postados**: `status: postado`, do mais novo para o mais antigo.
+Abas de **Conteúdo**. **Programados**: `status: programado`, mais os aprovados com data que ainda faltam programar. **Postados**: `status: postado`, do mais novo para o mais antigo.
 
 Davi tira o conteúdo dos aprovados com **Programei** ou **Postei**. Isso só muda o painel, não mexe nas redes. O que ele move para postado ganha `postadoEm` (hora ISO) e pode voltar. Antes de programar, confira o `status`: `postado` já saiu.
 
 ## Aprovados por estilo
 
-Tela **Aprovados por estilo**: tudo que está `aprovado`, separado por `formato`, com vídeos e imagens em abas. Os que estão em `ajustar` também aparecem, no fim da fileira, com a etiqueta "Em ajuste" e o que foi pedido. Mostra só a versão aprovada (`versao`). O player segue sozinho para o próximo do mesmo estilo. O mesmo vídeo com ficha separada para cada rede (título com "(TikTok)" no fim) aparece uma vez só.
+Aba **Por estilo**: tudo que está `aprovado`, separado por `formato`, com vídeos e imagens em abas. Os que estão em `ajustar` também aparecem, no fim da fileira, com a etiqueta "Em ajuste" e o que foi pedido. Mostra só a versão aprovada (`versao`). O player segue sozinho para o próximo do mesmo estilo. O mesmo vídeo com ficha separada para cada rede (título com "(TikTok)" no fim) aparece uma vez só.
 
 ## Ciclo
 
@@ -104,16 +121,31 @@ Coleção `tendencias`, um documento por tendência (tela **Em alta**):
 | `estado` | `nova`, `salva`, `usada` ou `descartada` |
 | `ideiaId` | documento criado em `itens` quando virou ideia (`tipo: ideia`, `status: aprovar`) |
 
-O botão **Buscar** pesquisa na web pela página. O Claude também pode gravar aqui pelo chat.
+O botão **Procurar** pesquisa na web pela página. O Claude também pode gravar aqui pelo chat.
 
 ## Conexão com o chat da Lila
 
-O Claude lê e grava as quatro coleções pelas ferramentas de banco do artefato (MCP). O artefato precisa declarar `db` com regras para `itens`, `metricas`, `secretario` e `tendencias` (leitura `view`, escrita `admin`), `comments`, `assets` e `sample` com `webSearch: true` (secretário e busca de tendências).
+O Claude lê e grava as quatro coleções pelas ferramentas de banco do artefato (MCP). O artefato precisa declarar `db` com regras para `itens`, `metricas`, `secretario` e `tendencias` (leitura `view`, escrita `admin`), `comments`, `assets` e `sample` com `webSearch: true` (busca de tendências).
 
 1. Pedido novo: ler `secretario` com `pedido: true` e sem `feito`, fazer, responder com `de: claude` e marcar `feito: true`.
 2. Números: ler os insights do Instagram e o TikTok Studio e gravar em `metricas`, `medidas` e `numeros`. O botão **Atualizar agora**, na Evolução, pede isso ao Claude. Nunca estimar.
-3. O secretário da página pode marcar data e anotar pedido. Ele não aprova, não programa e não publica.
 
 ## Vercel
 
-O projeto `lila-painel` publica esta pasta só com dados de exemplo. O painel de verdade é o artefato.
+O projeto `lila-painel` publica esta pasta. Quem decide o que aparece é a variável `PAINEL_SENHA`:
+
+- **Sem senha criada**: só os dados de exemplo. O servidor não entrega nada real.
+- **Com senha (12 letras ou mais)**: pede a senha e abre os dados reais. A sessão dura 30 dias, num cookie que a página não lê. Trocar a senha derruba todos os aparelhos.
+
+A senha é criada pelo Davi no Vercel, nunca no código nem no chat.
+
+| Arquivo | O que faz |
+|---|---|
+| `api/_porta.js` | confere a senha e a sessão |
+| `api/entrar.js` | entrar e sair; cinco erros param por 15 minutos em cada máquina do servidor |
+| `api/dados.js` | lê tudo e grava um documento por vez em `painel.json`. Não existe apagar |
+| `api/midia.js` | vídeos e artes por um endereço que vence em uma hora |
+
+`painel.json` é `{itens, metricas, tendencias, secretario}`, cada um `{id: documento}`, com os mesmos campos do artefato. Ele e os arquivos `midia/...` e `_blob/...` ficam num armazenamento **privado** do Vercel (Blob), ligado ao projeto.
+
+Falta: criar o armazenamento, levar os dados do artefato e combinar qual dos dois é o principal. Enquanto isso, o painel de verdade é o artefato. Lá, **Avisar o Claude** manda o recado; no Vercel, copia o recado para colar no chat.
