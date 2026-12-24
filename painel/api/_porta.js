@@ -3,9 +3,10 @@
 import { createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const DIAS = 30, NOME = '__Host-painel';
-export const MINIMO = 12;
+export const MINIMO = 6;
 let guardada, chave;
-const daSenha = s => scryptSync(s, 'painel-da-lila', 32);
+// O segredo do servidor entra na conta: com a senha sozinha ninguém fabrica uma sessão.
+const daSenha = s => scryptSync(s, 'painel-da-lila' + (process.env.BLOB_READ_WRITE_TOKEN || ''), 32);
 
 export function pronta() {
   const s = process.env.PAINEL_SENHA || '';

@@ -135,14 +135,14 @@ O Claude lê e grava as quatro coleções pelas ferramentas de banco do artefato
 O projeto `lila-painel` publica esta pasta. Quem decide o que aparece é a variável `PAINEL_SENHA`:
 
 - **Sem senha criada**: só os dados de exemplo. O servidor não entrega nada real.
-- **Com senha (12 letras ou mais)**: pede a senha e abre os dados reais. A sessão dura 30 dias, num cookie que a página não lê. Trocar a senha derruba todos os aparelhos.
+- **Com senha (6 letras ou mais; 12 é melhor)**: pede a senha e abre os dados reais. A sessão dura 30 dias, num cookie que a página não lê. Trocar a senha derruba todos os aparelhos.
 
 A senha é criada pelo Davi no Vercel, nunca no código nem no chat.
 
 | Arquivo | O que faz |
 |---|---|
 | `api/_porta.js` | confere a senha e a sessão |
-| `api/entrar.js` | entrar e sair; cinco erros param por 15 minutos em cada máquina do servidor |
+| `api/entrar.js` | entrar e sair; cinco erros do mesmo lugar, ou 40 somando todos, param por 15 minutos em cada máquina do servidor |
 | `api/dados.js` | lê tudo e grava um documento por vez em `painel.json`. Não existe apagar |
 | `api/midia.js` | artes direto, vídeos por um endereço que vence em uma hora; só com a sessão |
 
